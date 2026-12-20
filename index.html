@@ -2,28 +2,35 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Digital Studio Application Writer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Studio</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f1f4fa;font-family:Arial,sans-serif;color:#222}
-header{background:#102b70;color:white;text-align:center;padding:22px}
-main{max-width:950px;margin:auto;padding:15px}
-section{background:white;padding:20px;margin:15px 0;border-radius:12px;box-shadow:0 2px 8px #ddd}
-h2{color:#17377f}
-input,select,textarea{width:100%;padding:12px;margin:7px 0 15px;border:1px solid #bbb;border-radius:6px;font-size:16px}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f5fb;color:#202b40}
+header{background:#172c55;color:white;padding:22px;text-align:center}
+header h1{margin:0}
+nav{display:flex;flex-wrap:wrap;justify-content:center;background:#243d70}
+nav button{background:transparent;color:white;border:0;padding:14px;cursor:pointer}
+nav button:hover{background:#4265a4}
+main{max-width:1050px;margin:20px auto;padding:12px}
+.panel{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 10px #0001}
+.page{display:none}
+.page.active{display:block}
+h2{color:#234577}
+input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd4e2;border-radius:7px;font-size:15px}
 textarea{min-height:110px}
-button{background:#17377f;color:white;border:0;padding:11px 15px;border-radius:6px;margin:4px;cursor:pointer}
-.secondary{background:#555}
-.green{background:#13834a}
-.red{background:#b52b2b}
-#preview{white-space:pre-wrap;line-height:1.9;padding:20px;border:1px solid #bbb;min-height:180px;background:white}
-.hidden{display:none}
-.actions{display:flex;flex-wrap:wrap;gap:5px}
+button.action{padding:11px 16px;border:0;border-radius:7px;background:#2459a6;color:white;margin:4px;cursor:pointer}
+button.danger{background:#b52d36}
+button.green{background:#16804c}
+button.orange{background:#b66b16}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.item{padding:12px;border:1px solid #e0e5ee;border-radius:8px;margin:8px 0}
+.small{color:#65738a;font-size:13px}
+#applicationOutput{min-height:300px;background:#fffefb}
 @media print{
-header,.no-print,#writerForm{display:none!important}
-body,section{background:white;box-shadow:none}
-#preview{border:0}
+body *{visibility:hidden}
+#printArea,#printArea *{visibility:visible}
+#printArea{position:absolute;left:0;top:0;width:100%;padding:25px}
 }
 </style>
 </head>
@@ -31,47 +38,125 @@ body,section{background:white;box-shadow:none}
 
 <header>
 <h1>Digital Studio</h1>
-<p>Professional Application Writer</p>
-<p>आपका अपना डिजिटल सेवा केंद्र</p>
+<p>आपकी डिजिटल सेवाएँ, एक ही जगह</p>
 </header>
 
-<main>
-<section>
-<h2>Application Writer / आवेदन पत्र लेखक</h2>
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('customers')">Customer Registration</button>
+<button onclick="showPage('search')">Customer Search</button>
+<button onclick="showPage('writer')">Application Writer</button>
+<button onclick="showPage('backup')">Backup & Restore</button>
+</nav>
 
-<div id="writerForm">
-<label>भाषा / Language</label>
+<main>
+
+<section id="home" class="page active">
+<div class="panel">
+<h2>Welcome to Digital Studio</h2>
+<p>यहाँ ग्राहक रिकॉर्ड और आवेदन तैयार करने की सुविधाएँ उपलब्ध हैं।</p>
+<div class="grid">
+<div class="item"><h3>Customer Registration</h3><button class="action" onclick="showPage('customers')">Open</button></div>
+<div class="item"><h3>Customer Search</h3><button class="action" onclick="showPage('search')">Open</button></div>
+<div class="item"><h3>Application Writer</h3><button class="action" onclick="showPage('writer')">Open</button></div>
+<div class="item"><h3>Backup</h3><button class="action" onclick="showPage('backup')">Open</button></div>
+</div>
+</div>
+</section>
+
+<section id="customers" class="page">
+<div class="panel">
+<h2>Customer Registration / ग्राहक पंजीकरण</h2>
+<input id="cname" placeholder="ग्राहक का पूरा नाम">
+<input id="cfather" placeholder="पिता का नाम">
+<input id="cphone" placeholder="मोबाइल नंबर">
+<input id="caddress" placeholder="पूरा पता">
+<input id="city" placeholder="शहर / गाँव">
+<input id="cemail" type="email" placeholder="ईमेल (वैकल्पिक)">
+<input id="cid" type="hidden">
+<button class="action green" onclick="saveCustomer()">Save Customer</button>
+<button class="action" onclick="clearCustomer()">Clear</button>
+<p id="customerMessage"></p>
+</div>
+</section>
+
+<section id="search" class="page">
+<div class="panel">
+<h2>Customer Search</h2>
+<input id="searchBox" placeholder="नाम या मोबाइल नंबर से खोजें" oninput="searchCustomers()">
+<div id="customerResults"></div>
+</div>
+</section>
+
+<section id="writer" class="page">
+<div class="panel">
+<h2>Application Writer / आवेदन लेखक</h2>
+
+<div class="grid">
+<div>
+<label>Language / भाषा</label>
 <select id="language">
 <option value="hi">हिंदी</option>
 <option value="en">English</option>
 </select>
-
-<label>ग्राहक चुनें</label>
-<select id="customer" onchange="fillCustomer()">
-<option value="">ग्राहक चुनें</option>
+</div>
+<div>
+<label>आवेदन का प्रकार</label>
+<select id="appType">
+<option value="general">सामान्य प्रार्थना पत्र</option>
+<option value="leave">अवकाश आवेदन</option>
+<option value="complaint">शिकायत पत्र</option>
+<option value="income">आय प्रमाण पत्र</option>
+<option value="residence">मूल निवास प्रमाण पत्र</option>
+<option value="caste">जाति प्रमाण पत्र</option>
+<option value="ration">राशन कार्ड</option>
+<option value="pension">पेंशन आवेदन</option>
+<option value="jan">जन आधार संशोधन</option>
+<option value="name">नाम सुधार</option>
+<option value="address">पता सुधार</option>
+<option value="electricity">बिजली शिकायत</option>
+<option value="water">पानी शिकायत</option>
+<option value="road">सड़क निर्माण शिकायत</option>
+<option value="cleaning">सफाई शिकायत</option>
+<option value="police">पुलिस शिकायत</option>
+<option value="education">शिक्षा संबंधी आवेदन</option>
+<option value="scholarship">छात्रवृत्ति आवेदन</option>
+<option value="admission">प्रवेश आवेदन</option>
+<option value="job">नौकरी आवेदन</option>
+<option value="bank">बैंक संबंधी आवेदन</option>
+<option value="loan">ऋण आवेदन</option>
+<option value="labour">श्रमिक कार्ड</option>
+<option value="lost">दस्तावेज खोने संबंधी आवेदन</option>
+<option value="rti">सूचना का अधिकार (RTI)</option>
+<option value="appeal">अपील पत्र</option>
+<option value="birth">जन्म प्रमाण पत्र</option>
+<option value="death">मृत्यु प्रमाण पत्र</option>
+<option value="marriage">विवाह प्रमाण पत्र</option>
+<option value="disability">दिव्यांग प्रमाण पत्र</option>
+<option value="medical">चिकित्सा सहायता</option>
+<option value="farmer">किसान सहायता</option>
+<option value="land">भूमि संबंधी आवेदन</option>
+<option value="waterConnection">पानी कनेक्शन</option>
+<option value="electricConnection">बिजली कनेक्शन</option>
+<option value="roadLight">स्ट्रीट लाइट शिकायत</option>
+<option value="certificate">प्रमाण पत्र आवेदन</option>
+<option value="other">अन्य आवेदन</option>
 </select>
+</div>
+</div>
 
-<label>आवेदक का नाम</label>
-<input id="name" placeholder="पूरा नाम">
-
-<label>मोबाइल नंबर</label>
-<input id="mobile" placeholder="मोबाइल नंबर">
-
-<label>पूरा पता</label>
-<textarea id="address" placeholder="पूरा पता"></textarea>
-
-<label>विभाग / Department</label>
+<label>Department / विभाग</label>
 <select id="department">
-<option>जिला कलेक्टर कार्यालय</option>
+<option>जिला कलेक्टर</option>
 <option>उपखंड अधिकारी (SDM)</option>
-<option>तहसीलदार कार्यालय</option>
+<option>तहसीलदार</option>
 <option>ग्राम पंचायत</option>
 <option>पंचायत समिति</option>
-<option>नगर निगम / नगर पालिका</option>
+<option>नगर निगम / नगरपालिका</option>
 <option>पुलिस विभाग</option>
 <option>शिक्षा विभाग</option>
-<option>स्वास्थ्य विभाग</option>
-<option>समाज कल्याण विभाग</option>
+<option>चिकित्सा विभाग</option>
+<option>सामाजिक न्याय विभाग</option>
 <option>खाद्य एवं नागरिक आपूर्ति विभाग</option>
 <option>बिजली विभाग</option>
 <option>जलदाय विभाग</option>
@@ -81,239 +166,247 @@ body,section{background:white;box-shadow:none}
 <option>अन्य विभाग</option>
 </select>
 
-<label>अधिकारी का नाम / To</label>
-<input id="officer" placeholder="जैसे: जिला कलेक्टर महोदय">
-
-<label>आवेदन श्रेणी</label>
-<select id="category" onchange="template()">
-<option value="">आवेदन चुनें</option>
-<option>सामान्य आवेदन</option>
-<option>आय प्रमाण पत्र</option>
-<option>जाति प्रमाण पत्र</option>
-<option>मूल निवास प्रमाण पत्र</option>
-<option>जन्म प्रमाण पत्र</option>
-<option>मृत्यु प्रमाण पत्र</option>
-<option>राशन कार्ड</option>
-<option>राशन कार्ड संशोधन</option>
-<option>वृद्धावस्था पेंशन</option>
-<option>विधवा पेंशन</option>
-<option>दिव्यांग पेंशन</option>
-<option>जन आधार संशोधन</option>
-<option>नाम सुधार</option>
-<option>पता सुधार</option>
-<option>बिजली शिकायत</option>
-<option>पानी की शिकायत</option>
-<option>सड़क निर्माण शिकायत</option>
-<option>सफाई शिकायत</option>
-<option>पुलिस शिकायत</option>
-<option>शिक्षा संबंधी शिकायत</option>
-<option>छात्रवृत्ति आवेदन</option>
-<option>स्कूल प्रवेश आवेदन</option>
-<option>कॉलेज प्रवेश आवेदन</option>
-<option>अवकाश आवेदन</option>
-<option>नौकरी हेतु आवेदन</option>
-<option>बैंक आवेदन</option>
-<option>ऋण आवेदन</option>
-<option>श्रमिक कार्ड आवेदन</option>
-<option>दस्तावेज खोने की सूचना</option>
-<option>सूचना का अधिकार (RTI)</option>
-<option>शिकायत एवं निवेदन</option>
-<option>अपील आवेदन</option>
-<option>अन्य आवेदन</option>
+<label>ग्राहक चुनें (पहले से सेव ग्राहक)</label>
+<select id="customerSelect" onchange="fillApplicationCustomer()">
+<option value="">ग्राहक चुनें</option>
 </select>
+
+<div class="grid">
+<div><label>आवेदक का नाम</label><input id="appName" placeholder="पूरा नाम"></div>
+<div><label>पिता / पति का नाम</label><input id="appFather" placeholder="नाम"></div>
+<div><label>मोबाइल नंबर</label><input id="appPhone" placeholder="मोबाइल नंबर"></div>
+<div><label>पता</label><input id="appAddress" placeholder="पूरा पता"></div>
+</div>
 
 <label>विषय / Subject</label>
 <input id="subject" placeholder="आवेदन का विषय">
 
-<label>आवेदन का विवरण</label>
-<textarea id="details" placeholder="अपनी समस्या या आवेदन का विवरण लिखें"></textarea>
+<label>आवेदन का विवरण / Details</label>
+<textarea id="details" placeholder="अपनी समस्या या आवेदन का पूरा विवरण यहाँ लिखें"></textarea>
 
 <label>दिनांक</label>
-<input type="date" id="date">
+<input type="date" id="appDate">
+
+<button class="action green" onclick="generateApplication()">आवेदन तैयार करें</button>
+<button class="action" onclick="saveDraft()">Save Draft</button>
+<button class="action" onclick="copyApplication()">Copy</button>
+<button class="action orange" onclick="shareWhatsApp()">WhatsApp Share</button>
+<button class="action" onclick="printApplication()">Print / Save PDF</button>
+
+<h3>तैयार आवेदन</h3>
+<div id="printArea">
+<textarea id="applicationOutput" placeholder="आपका तैयार आवेदन यहाँ दिखाई देगा"></textarea>
+</div>
 </div>
 
-<div class="actions no-print">
-<button onclick="generate()">आवेदन तैयार करें</button>
-<button class="secondary" onclick="clearForm()">Clear</button>
-</div>
-
-<h2>तैयार आवेदन / Preview</h2>
-<div id="preview">आपका आवेदन यहाँ दिखाई देगा।</div>
-
-<div class="actions no-print">
-<button class="green" onclick="copyApp()">Copy</button>
-<button onclick="downloadTxt()">Download TXT</button>
-<button onclick="window.print()">Download / Print PDF</button>
-<button onclick="shareWhatsApp()">WhatsApp Share</button>
-<button onclick="saveDraft()">आवेदन सेव करें</button>
+<div class="panel">
+<h2>Saved Drafts / सेव किए आवेदन</h2>
+<div id="draftList"></div>
 </div>
 </section>
 
-<section class="no-print">
-<h2>Saved Applications / सेव आवेदन</h2>
-<select id="saved" onchange="openDraft()">
-<option value="">सेव आवेदन चुनें</option>
-</select>
-<button class="red" onclick="deleteDraft()">चुना हुआ आवेदन हटाएँ</button>
+<section id="backup" class="page">
+<div class="panel">
+<h2>Backup & Restore</h2>
+<p>अपने ग्राहक रिकॉर्ड और ड्राफ्ट का बैकअप डाउनलोड करें।</p>
+<button class="action green" onclick="backupData()">Download Backup</button>
+<label>पुरानी Backup JSON फाइल चुनें</label>
+<input type="file" id="restoreFile" accept=".json">
+<button class="action orange" onclick="restoreData()">Restore Backup</button>
+<p id="backupMessage"></p>
+</div>
 </section>
 
 </main>
 
 <script>
+const getData=(key)=>JSON.parse(localStorage.getItem(key)||"[]");
+const setData=(key,data)=>localStorage.setItem(key,JSON.stringify(data));
+
+function showPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id==="search")searchCustomers();
+if(id==="writer"){loadCustomerOptions();showDrafts();}
+}
+
+function clearCustomer(){
+["cname","cfather","cphone","caddress","city","cemail","cid"].forEach(id=>document.getElementById(id).value="");
+}
+
+function saveCustomer(){
+let name=cname.value.trim(),phone=cphone.value.trim();
+if(!name||!phone){customerMessage.textContent="नाम और मोबाइल नंबर भरें।";return;}
+let data=getData("digitalStudioCustomers");
+let id=cid.value;
+let customer={id:id||String(Date.now()),name,father:cfather.value,phone,address:caddress.value,city:city.value,email:cemail.value};
+if(id){data=data.map(c=>c.id===id?customer:c);}
+else{data.push(customer);}
+setData("digitalStudioCustomers",data);
+customerMessage.textContent="ग्राहक सफलतापूर्वक सेव हुआ।";
+clearCustomer();
+}
+
+function searchCustomers(){
+let q=searchBox.value.toLowerCase();
+let data=getData("digitalStudioCustomers").filter(c=>(c.name+" "+c.phone+" "+c.address).toLowerCase().includes(q));
+customerResults.innerHTML="";
+data.forEach(c=>{
+let div=document.createElement("div");div.className="item";
+let title=document.createElement("b");title.textContent=c.name+" - "+c.phone;
+let info=document.createElement("p");info.textContent=(c.father||"")+" | "+(c.address||"")+" | "+(c.city||"");
+let edit=document.createElement("button");edit.className="action";edit.textContent="Edit";
+edit.onclick=()=>{showPage("customers");cid.value=c.id;cname.value=c.name;cfather.value=c.father;cphone.value=c.phone;caddress.value=c.address;city.value=c.city;cemail.value=c.email;};
+let del=document.createElement("button");del.className="action danger";del.textContent="Delete";
+del.onclick=()=>{if(confirm("इस ग्राहक को हटाएँ?")){setData("digitalStudioCustomers",getData("digitalStudioCustomers").filter(x=>x.id!==c.id));searchCustomers();}};
+div.append(title,info,edit,del);customerResults.appendChild(div);
+});
+if(!data.length)customerResults.textContent="कोई ग्राहक नहीं मिला।";
+}
+
+function loadCustomerOptions(){
+customerSelect.innerHTML='<option value="">ग्राहक चुनें</option>';
+getData("digitalStudioCustomers").forEach(c=>{
+let o=document.createElement("option");o.value=c.id;o.textContent=c.name+" - "+c.phone;customerSelect.appendChild(o);
+});
+}
+
+function fillApplicationCustomer(){
+let c=getData("digitalStudioCustomers").find(x=>x.id===customerSelect.value);
+if(!c)return;
+appName.value=c.name;appFather.value=c.father;appPhone.value=c.phone;appAddress.value=[c.address,c.city].filter(Boolean).join(", ");
+}
+
 const templates={
-"सामान्य आवेदन":["सामान्य आवेदन हेतु निवेदन","सविनय निवेदन है कि मैं अपनी समस्या आपके समक्ष प्रस्तुत करना चाहता/चाहती हूँ। कृपया नियमानुसार उचित कार्रवाई करने की कृपा करें।"],
-"आय प्रमाण पत्र":["आय प्रमाण पत्र जारी करने हेतु","मुझे आवश्यक कार्य हेतु आय प्रमाण पत्र की आवश्यकता है। कृपया नियमानुसार आवेदन स्वीकार कर प्रमाण पत्र जारी करने की कृपा करें।"],
-"जाति प्रमाण पत्र":["जाति प्रमाण पत्र हेतु आवेदन","मुझे जाति प्रमाण पत्र की आवश्यकता है। कृपया आवश्यक दस्तावेजों की जाँच कर नियमानुसार प्रमाण पत्र जारी करें।"],
-"मूल निवास प्रमाण पत्र":["मूल निवास प्रमाण पत्र हेतु","मुझे मूल निवास प्रमाण पत्र की आवश्यकता है। कृपया नियमानुसार मेरा आवेदन स्वीकार करें।"],
-"जन्म प्रमाण पत्र":["जन्म प्रमाण पत्र हेतु","मुझे जन्म प्रमाण पत्र प्राप्त करना है। कृपया आवश्यक जाँच के बाद नियमानुसार प्रमाण पत्र जारी करें।"],
-"मृत्यु प्रमाण पत्र":["मृत्यु प्रमाण पत्र हेतु","मृत्यु प्रमाण पत्र जारी करने के लिए आवश्यक कार्रवाई करने की कृपा करें।"],
-"राशन कार्ड":["राशन कार्ड हेतु आवेदन","मुझे राशन कार्ड से संबंधित सेवा की आवश्यकता है। कृपया नियमानुसार आवेदन पर कार्रवाई करें।"],
-"राशन कार्ड संशोधन":["राशन कार्ड संशोधन","मेरे राशन कार्ड में संशोधन की आवश्यकता है। कृपया आवश्यक दस्तावेजों के आधार पर सुधार करें।"],
-"वृद्धावस्था पेंशन":["वृद्धावस्था पेंशन हेतु","मैं वृद्धावस्था पेंशन योजना के लिए नियमानुसार आवेदन प्रस्तुत करता/करती हूँ। कृपया पात्रता की जाँच करें।"],
-"विधवा पेंशन":["विधवा पेंशन हेतु","मैं विधवा पेंशन योजना का लाभ प्राप्त करने हेतु आवेदन प्रस्तुत करता/करती हूँ। कृपया पात्रता जाँचें।"],
-"दिव्यांग पेंशन":["दिव्यांग पेंशन हेतु","मैं दिव्यांग पेंशन योजना के लिए आवेदन प्रस्तुत करता/करती हूँ। कृपया नियमानुसार कार्रवाई करें।"],
-"जन आधार संशोधन":["जन आधार संशोधन हेतु","मेरे जन आधार रिकॉर्ड में सुधार की आवश्यकता है। कृपया दस्तावेजों की जाँच कर संशोधन करें।"],
-"नाम सुधार":["नाम सुधार हेतु आवेदन","मेरे दस्तावेज में नाम की त्रुटि है। कृपया प्रमाणित दस्तावेजों के आधार पर नियमानुसार सुधार करें।"],
-"पता सुधार":["पता सुधार हेतु आवेदन","मेरे रिकॉर्ड में पता संशोधित करने की आवश्यकता है। कृपया उचित दस्तावेजों के आधार पर सुधार करें।"],
-"बिजली शिकायत":["बिजली संबंधी शिकायत","मेरे क्षेत्र में बिजली संबंधी समस्या है। कृपया जाँच कर उचित समाधान करें।"],
-"पानी की शिकायत":["पेयजल समस्या की शिकायत","मेरे क्षेत्र में पेयजल संबंधी समस्या है। कृपया शीघ्र जाँच कर समाधान करें।"],
-"सड़क निर्माण शिकायत":["सड़क संबंधी शिकायत","हमारे क्षेत्र में सड़क की समस्या है। कृपया निरीक्षण कर आवश्यक कार्रवाई करें।"],
-"सफाई शिकायत":["सफाई व्यवस्था हेतु शिकायत","हमारे क्षेत्र में सफाई व्यवस्था ठीक नहीं है। कृपया सफाई व्यवस्था सुधारने की कृपा करें।"],
-"पुलिस शिकायत":["पुलिस विभाग में शिकायत","मैं अपनी शिकायत आपके समक्ष प्रस्तुत करता/करती हूँ। कृपया शिकायत की जाँच कर नियमानुसार कार्रवाई करें।"],
-"शिक्षा संबंधी शिकायत":["शिक्षा संबंधी शिकायत","शिक्षा संस्थान से संबंधित समस्या की जाँच कर उचित कार्रवाई करने की कृपा करें।"],
-"छात्रवृत्ति आवेदन":["छात्रवृत्ति हेतु आवेदन","मैं छात्रवृत्ति योजना का लाभ प्राप्त करने हेतु आवेदन प्रस्तुत करता/करती हूँ। कृपया पात्रता जाँचें।"],
-"स्कूल प्रवेश आवेदन":["विद्यालय प्रवेश हेतु आवेदन","कृपया मेरे बच्चे को विद्यालय में प्रवेश देने की प्रक्रिया में मार्गदर्शन प्रदान करें।"],
-"कॉलेज प्रवेश आवेदन":["कॉलेज प्रवेश हेतु आवेदन","मैं कॉलेज में प्रवेश हेतु आवेदन प्रस्तुत करता/करती हूँ। कृपया नियमानुसार मार्गदर्शन करें।"],
-"अवकाश आवेदन":["अवकाश हेतु आवेदन","मुझे व्यक्तिगत आवश्यक कार्य के कारण अवकाश की आवश्यकता है। कृपया नियमानुसार अवकाश प्रदान करें।"],
-"नौकरी हेतु आवेदन":["नौकरी हेतु आवेदन","मैं आपकी संस्था में उपलब्ध उपयुक्त पद हेतु आवेदन प्रस्तुत करता/करती हूँ। कृपया मेरी योग्यता पर विचार करें।"],
-"बैंक आवेदन":["बैंक संबंधी आवेदन","मुझे बैंकिंग सेवा से संबंधित सहायता की आवश्यकता है। कृपया नियमानुसार मेरी समस्या का समाधान करें।"],
-"ऋण आवेदन":["ऋण हेतु आवेदन","मैं नियमानुसार ऋण प्राप्त करने हेतु आवेदन प्रस्तुत करता/करती हूँ। कृपया आवश्यक जानकारी प्रदान करें।"],
-"श्रमिक कार्ड आवेदन":["श्रमिक कार्ड हेतु आवेदन","मैं श्रमिक कार्ड बनवाने हेतु आवेदन प्रस्तुत करता/करती हूँ। कृपया पात्रता जाँच कर कार्रवाई करें।"],
-"दस्तावेज खोने की सूचना":["दस्तावेज खोने की सूचना","मेरा आवश्यक दस्तावेज खो गया है। कृपया इस सूचना को दर्ज कर नियमानुसार मार्गदर्शन प्रदान करें।"],
-"सूचना का अधिकार (RTI)":["सूचना का अधिकार अधिनियम के अंतर्गत सूचना","कृपया सूचना का अधिकार अधिनियम, 2005 के अंतर्गत माँगी गई सूचना नियमानुसार उपलब्ध कराने की कृपा करें।"],
-"शिकायत एवं निवेदन":["शिकायत एवं निवेदन","मैं अपनी समस्या आपके समक्ष प्रस्तुत करता/करती हूँ। कृपया निष्पक्ष जाँच कर उचित कार्रवाई करें।"],
-"अपील आवेदन":["अपील हेतु आवेदन","मैं पूर्व निर्णय के संबंध में नियमानुसार अपील प्रस्तुत करता/करती हूँ। कृपया प्रकरण पर पुनर्विचार करें।"],
-"अन्य आवेदन":["आवेदन हेतु निवेदन","मैं निम्न विषय पर आवेदन प्रस्तुत करता/करती हूँ। कृपया नियमानुसार उचित कार्रवाई करने की कृपा करें।"]
+general:["सामान्य प्रार्थना पत्र","कृपया मेरे निवेदन पर विचार कर आवश्यक कार्यवाही करने की कृपा करें।"],
+leave:["अवकाश हेतु आवेदन","अतः आपसे निवेदन है कि मुझे नियमानुसार अवकाश प्रदान करने की कृपा करें।"],
+complaint:["शिकायत पत्र","अतः आपसे निवेदन है कि मेरी शिकायत की जाँच कर उचित कार्यवाही करें।"],
+income:["आय प्रमाण पत्र हेतु आवेदन","मुझे आय प्रमाण पत्र की आवश्यकता है। कृपया नियमानुसार आवेदन की जाँच कर प्रमाण पत्र जारी करने की कृपा करें।"],
+residence:["मूल निवास प्रमाण पत्र हेतु आवेदन","मुझे मूल निवास प्रमाण पत्र की आवश्यकता है। कृपया नियमानुसार आवेदन पर कार्यवाही करें।"],
+caste:["जाति प्रमाण पत्र हेतु आवेदन","मुझे जाति प्रमाण पत्र की आवश्यकता है। कृपया नियमानुसार जाँच कर प्रमाण पत्र जारी करें।"],
+ration:["राशन कार्ड संबंधी आवेदन","कृपया मेरे राशन कार्ड संबंधी आवेदन पर नियमानुसार कार्यवाही करें।"],
+pension:["पेंशन संबंधी आवेदन","कृपया मेरी पेंशन संबंधी पात्रता की जाँच कर नियमानुसार सहायता प्रदान करें।"],
+jan:["जन आधार संशोधन आवेदन","कृपया संलग्न दस्तावेजों के आधार पर आवश्यक संशोधन करने की कृपा करें।"],
+name:["नाम सुधार हेतु आवेदन","मेरे दस्तावेज में नाम संबंधी त्रुटि है। कृपया प्रमाणों की जाँच कर नियमानुसार सुधार करें।"],
+address:["पता सुधार हेतु आवेदन","कृपया संलग्न प्रमाण के आधार पर मेरे पते में आवश्यक सुधार करें।"],
+electricity:["बिजली संबंधी शिकायत","कृपया बिजली संबंधी समस्या की जाँच कर समाधान करने की कृपा करें।"],
+water:["पानी संबंधी शिकायत","कृपया पेयजल समस्या की जाँच कर आवश्यक समाधान करें।"],
+road:["सड़क निर्माण संबंधी शिकायत","कृपया सड़क की स्थिति का निरीक्षण कर आवश्यक कार्यवाही करें।"],
+cleaning:["सफाई संबंधी शिकायत","कृपया संबंधित क्षेत्र में सफाई व्यवस्था सुनिश्चित करने की कृपा करें।"],
+police:["पुलिस विभाग को शिकायत","कृपया मेरी शिकायत प्राप्त कर नियमानुसार जाँच एवं उचित कार्यवाही करें।"],
+education:["शिक्षा संबंधी आवेदन","कृपया शिक्षा संबंधी मेरे निवेदन पर नियमानुसार विचार करें।"],
+scholarship:["छात्रवृत्ति आवेदन","कृपया मेरी पात्रता की जाँच कर नियमानुसार छात्रवृत्ति हेतु कार्यवाही करें।"],
+admission:["प्रवेश हेतु आवेदन","कृपया नियमानुसार प्रवेश देने पर विचार करने की कृपा करें।"],
+job:["नौकरी हेतु आवेदन","कृपया मेरी योग्यता एवं संलग्न दस्तावेजों के आधार पर आवेदन पर विचार करें।"],
+bank:["बैंक संबंधी आवेदन","कृपया मेरे बैंक संबंधी निवेदन पर नियमानुसार कार्यवाही करें।"],
+loan:["ऋण संबंधी आवेदन","कृपया ऋण संबंधी आवेदन की जाँच कर नियमानुसार निर्णय लेने की कृपा करें।"],
+labour:["श्रमिक कार्ड हेतु आवेदन","कृपया पात्रता की जाँच कर श्रमिक कार्ड संबंधी कार्यवाही करें।"],
+lost:["दस्तावेज खोने संबंधी आवेदन","मेरा दस्तावेज उपलब्ध नहीं है। कृपया नियमानुसार आवश्यक मार्गदर्शन प्रदान करें।"],
+rti:["सूचना का अधिकार आवेदन","कृपया लागू सूचना का अधिकार कानून के अनुसार माँगी गई सूचना उपलब्ध कराने की कृपा करें।"],
+appeal:["अपील पत्र","कृपया मेरे प्रकरण पर पुनर्विचार कर नियमानुसार निर्णय देने की कृपा करें।"],
+birth:["जन्म प्रमाण पत्र हेतु आवेदन","कृपया आवश्यक अभिलेखों की जाँच कर नियमानुसार कार्यवाही करें।"],
+death:["मृत्यु प्रमाण पत्र हेतु आवेदन","कृपया संलग्न अभिलेखों के आधार पर आवेदन पर कार्यवाही करें।"],
+marriage:["विवाह प्रमाण पत्र हेतु आवेदन","कृपया नियमानुसार विवाह पंजीकरण संबंधी कार्यवाही करें।"],
+disability:["दिव्यांग प्रमाण पत्र हेतु आवेदन","कृपया निर्धारित प्रक्रिया के अनुसार आवेदन की जाँच करें।"],
+medical:["चिकित्सा सहायता हेतु आवेदन","कृपया नियमानुसार चिकित्सा सहायता प्रदान करने पर विचार करें।"],
+farmer:["किसान सहायता हेतु आवेदन","कृपया मेरी पात्रता की जाँच कर उपलब्ध किसान सहायता योजनाओं के अनुसार कार्यवाही करें।"],
+land:["भूमि संबंधी आवेदन","कृपया संबंधित अभिलेखों की जाँच कर नियमानुसार कार्यवाही करें।"],
+waterConnection:["पानी कनेक्शन हेतु आवेदन","कृपया नियमानुसार पानी कनेक्शन उपलब्ध कराने की कार्यवाही करें।"],
+electricConnection:["बिजली कनेक्शन हेतु आवेदन","कृपया नियमानुसार बिजली कनेक्शन देने की कार्यवाही करें।"],
+roadLight:["स्ट्रीट लाइट संबंधी शिकायत","कृपया क्षेत्र में स्ट्रीट लाइट की व्यवस्था ठीक कराने की कृपा करें।"],
+certificate:["प्रमाण पत्र हेतु आवेदन","कृपया संलग्न दस्तावेजों की जाँच कर आवश्यक प्रमाण पत्र जारी करें।"],
+other:["अन्य आवेदन","कृपया मेरे निवेदन पर नियमानुसार आवश्यक कार्यवाही करने की कृपा करें।"]
 };
 
-let app="";
-let drafts=JSON.parse(localStorage.getItem("dsDrafts")||"[]");
-
-function template(){
-let t=templates[document.getElementById("category").value];
-if(t){
-document.getElementById("subject").value=t[0];
-document.getElementById("details").value=t[1];
-}
-}
-
-function fillCustomer(){
-let mobile=document.getElementById("customer").value;
-let list=JSON.parse(localStorage.getItem("digitalStudioCustomers")||"[]");
-let c=list.find(x=>x.mobile===mobile);
-if(c){
-document.getElementById("name").value=c.name;
-document.getElementById("mobile").value=c.mobile;
-document.getElementById("address").value=c.address;
-}
-}
-
-function generate(){
-let name=document.getElementById("name").value.trim();
-let address=document.getElementById("address").value.trim();
-let officer=document.getElementById("officer").value.trim();
-let subject=document.getElementById("subject").value.trim();
-let details=document.getElementById("details").value.trim();
-let date=document.getElementById("date").value;
-let en=document.getElementById("language").value==="en";
-
-if(!name||!address||!officer||!subject||!details){
-alert("सभी जरूरी जानकारी भरें");
-return;
-}
+function generateApplication(){
+let en=language.value==="en";
+let type=appType.value;
+let template=templates[type];
+let name=appName.value.trim(),father=appFather.value.trim(),address=appAddress.value.trim();
+if(!name){alert("आवेदक का नाम भरें।");return;}
+let subjectText=subject.value.trim()||template[0];
+let body=details.value.trim()||template[1];
+let date=appDate.value||new Date().toISOString().slice(0,10);
+let text;
 if(en){
-app=To,\n${officer}\n\nSubject: ${subject}\n\nRespected Sir/Madam,\n\nI respectfully submit that ${details}\n\nI request you to kindly examine my application and take necessary action according to applicable rules.\n\nThank you.\n\nApplicant: ${name}\nAddress: ${address}\nDate: ${date}\nSignature: __________;
+text=To,\nThe ${department.value}\n\nSubject: ${subjectText}\n\nRespected Sir/Madam,\n\nI, ${name}, ${father?"son/daughter of "+father:""}, resident of ${address}, respectfully submit that:\n\n${body}\n\nI request you to kindly consider my application and take appropriate action as per applicable rules.\n\nThank you.\n\nApplicant: ${name}\nMobile: ${appPhone.value}\nAddress: ${address}\nDate: ${date};
 }else{
-app=सेवा में,\n${officer}\n\nविषय: ${subject}\n\nमहोदय/महोदया,\n\nसविनय निवेदन है कि ${details}\n\nअतः आपसे अनुरोध है कि कृपया मेरे आवेदन पर नियमानुसार विचार कर आवश्यक कार्रवाई करने की कृपा करें।\n\nधन्यवाद।\n\nआवेदक का नाम: ${name}\nमोबाइल: ${document.getElementById("mobile").value}\nपता: ${address}\nदिनांक: ${date}\nहस्ताक्षर: __________;
+text=सेवा में,\nश्रीमान ${department.value}\n\nविषय: ${subjectText}\n\nमहोदय/महोदया,\n\nसविनय निवेदन है कि मैं ${name} ${father?"पुत्र/पुत्री/पत्नी "+father:""}, निवासी ${address}, आपके समक्ष निम्न निवेदन प्रस्तुत करता/करती हूँ:\n\n${body}\n\nअतः आपसे विनम्र निवेदन है कि मेरे आवेदन पर नियमानुसार विचार कर आवश्यक कार्यवाही करने की कृपा करें।\n\nधन्यवाद।\n\nप्रार्थी: ${name}\nमोबाइल: ${appPhone.value}\nपता: ${address}\nदिनांक: ${date};
 }
-document.getElementById("preview").textContent=app;
-}
-
-function copyApp(){
-if(!app){alert("पहले आवेदन तैयार करें");return;}
-navigator.clipboard.writeText(app).then(()=>alert("कॉपी हो गया"));
-}
-
-function downloadTxt(){
-if(!app){alert("पहले आवेदन तैयार करें");return;}
-let a=document.createElement("a");
-a.href=URL.createObjectURL(new Blob([app],{type:"text/plain;charset=utf-8"}));
-a.download="Digital-Studio-Application.txt";
-a.click();
-URL.revokeObjectURL(a.href);
-}
-
-function shareWhatsApp(){
-if(!app){alert("पहले आवेदन तैयार करें");return;}
-window.open("https://wa.me/?text="+encodeURIComponent(app),"_blank");
+applicationOutput.value=text;
 }
 
 function saveDraft(){
-if(!app){alert("पहले आवेदन तैयार करें");return;}
-drafts.push({title:document.getElementById("subject").value,app:app});
-localStorage.setItem("dsDrafts",JSON.stringify(drafts));
-refreshDrafts();
-alert("आवेदन सेव हो गया");
+let text=applicationOutput.value.trim();
+if(!text){alert("पहले आवेदन तैयार करें।");return;}
+let drafts=getData("digitalStudioDrafts");
+drafts.push({id:String(Date.now()),name:appName.value,subject:subject.value,text,date:new Date().toLocaleString()});
+setData("digitalStudioDrafts",drafts);
+showDrafts();alert("आवेदन सेव हो गया।");
 }
 
-function refreshDrafts(){
-let s=document.getElementById("saved");
-s.innerHTML='<option value="">सेव आवेदन चुनें</option>';
-drafts.forEach((d,i)=>{
-let o=document.createElement("option");
-o.value=i;o.textContent=(i+1)+". "+d.title;
-s.appendChild(o);
+function showDrafts(){
+let box=document.getElementById("draftList");
+if(!box)return;
+box.innerHTML="";
+getData("digitalStudioDrafts").forEach(d=>{
+let div=document.createElement("div");div.className="item";
+let title=document.createElement("b");title.textContent=(d.name||"आवेदन")+" - "+(d.subject||"बिना विषय");
+let date=document.createElement("p");date.textContent=d.date;
+let open=document.createElement("button");open.className="action";open.textContent="Open";
+open.onclick=()=>{applicationOutput.value=d.text;showPage("writer");};
+let del=document.createElement("button");del.className="action danger";del.textContent="Delete";
+del.onclick=()=>{setData("digitalStudioDrafts",getData("digitalStudioDrafts").filter(x=>x.id!==d.id));showDrafts();};
+div.append(title,date,open,del);box.appendChild(div);
 });
+if(!box.children.length)box.textContent="अभी कोई सेव किया हुआ आवेदन नहीं है।";
 }
 
-function openDraft(){
-let i=document.getElementById("saved").value;
-if(i==="")return;
-app=drafts[Number(i)].app;
-document.getElementById("preview").textContent=app;
+function copyApplication(){
+if(!applicationOutput.value.trim()){alert("पहले आवेदन तैयार करें।");return;}
+applicationOutput.select();document.execCommand("copy");alert("आवेदन कॉपी हो गया।");
 }
 
-function deleteDraft(){
-let i=document.getElementById("saved").value;
-if(i==="")return;
-if(!confirm("क्या आवेदन हटाना चाहते हैं?"))return;
-drafts.splice(Number(i),1);
-localStorage.setItem("dsDrafts",JSON.stringify(drafts));
-refreshDrafts();
-document.getElementById("preview").textContent="आपका आवेदन यहाँ दिखाई देगा।";
-app="";
+function shareWhatsApp(){
+let text=applicationOutput.value.trim();
+if(!text){alert("पहले आवेदन तैयार करें।");return;}
+window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
 }
 
-function clearForm(){
-document.querySelectorAll("#writerForm input,#writerForm textarea").forEach(x=>x.value="");
-document.querySelectorAll("#writerForm select").forEach(x=>x.selectedIndex=0);
-document.getElementById("preview").textContent="आपका आवेदन यहाँ दिखाई देगा।";
-app="";
+function printApplication(){
+if(!applicationOutput.value.trim()){alert("पहले आवेदन तैयार करें।");return;}
+let w=window.open("","_blank");
+w.document.write("<html><head><title>Application</title><style>body{font-family:Arial;white-space:pre-wrap;padding:35px;line-height:1.7}</style></head><body>"+escapeHTML(applicationOutput.value)+"</body></html>");
+w.document.close();w.print();
 }
 
-function loadCustomers(){
-let list=JSON.parse(localStorage.getItem("digitalStudioCustomers")||"[]");
-let s=document.getElementById("customer");
-list.forEach(c=>{
-let o=document.createElement("option");
-o.value=c.mobile;
-o.textContent=c.name+" - "+c.mobile;
-s.appendChild(o);
-});
+function escapeHTML(s){
+return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-document.getElementById("date").value=new Date().toISOString().slice(0,10);
-loadCustomers();
-refreshDrafts();
+
+function backupData(){
+let data={customers:getData("digitalStudioCustomers"),drafts:getData("digitalStudioDrafts")};
+let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="DigitalStudio-Backup.json";a.click();URL.revokeObjectURL(a.href);
+}
+
+function restoreData(){
+let file=restoreFile.files[0];
+if(!file){alert("पहले Backup JSON फाइल चुनें।");return;}
+let reader=new FileReader();
+reader.onload=()=>{
+try{
+let data=JSON.parse(reader.result);
+if(!Array.isArray(data.customers)||!Array.isArray(data.drafts))throw Error();
+setData("digitalStudioCustomers",data.customers);
+setData("digitalStudioDrafts",data.drafts);
+backupMessage.textContent="Backup सफलतापूर्वक Restore हो गया।";
+}catch(e){alert("यह सही Digital Studio Backup फाइल नहीं है।");}
+};
+reader.readAsText(file);
+}
+
+appDate.value=new Date().toISOString().slice(0,10);
 </script>
 </body>
 </html>
