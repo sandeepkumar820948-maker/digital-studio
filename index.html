@@ -329,9 +329,9 @@ let body=details.value.trim()||template[1];
 let date=appDate.value||new Date().toISOString().slice(0,10);
 let text;
 if(en){
-text=To,\nThe ${department.value}\n\nSubject: ${subjectText}\n\nRespected Sir/Madam,\n\nI, ${name}, ${father?"son/daughter of "+father:""}, resident of ${address}, respectfully submit that:\n\n${body}\n\nI request you to kindly consider my application and take appropriate action as per applicable rules.\n\nThank you.\n\nApplicant: ${name}\nMobile: ${appPhone.value}\nAddress: ${address}\nDate: ${date};
+text=`To,\nThe ${department.value}\n\nSubject: ${subjectText}\n\nRespected Sir/Madam,\n\nI, ${name}, ${father?"son/daughter of "+father:""}, resident of ${address}, respectfully submit that:\n\n${body}\n\nI request you to kindly consider my application and take appropriate action as per applicable rules.\n\nThank you.\n\nApplicant: ${name}\nMobile: ${appPhone.value}\nAddress: ${address}\nDate: ${date}`;
 }else{
-text=सेवा में,\nश्रीमान ${department.value}\n\nविषय: ${subjectText}\n\nमहोदय/महोदया,\n\nसविनय निवेदन है कि मैं ${name} ${father?"पुत्र/पुत्री/पत्नी "+father:""}, निवासी ${address}, आपके समक्ष निम्न निवेदन प्रस्तुत करता/करती हूँ:\n\n${body}\n\nअतः आपसे विनम्र निवेदन है कि मेरे आवेदन पर नियमानुसार विचार कर आवश्यक कार्यवाही करने की कृपा करें।\n\nधन्यवाद।\n\nप्रार्थी: ${name}\nमोबाइल: ${appPhone.value}\nपता: ${address}\nदिनांक: ${date};
+text=`सेवा में,\nश्रीमान ${department.value}\n\nविषय: ${subjectText}\n\nमहोदय/महोदया,\n\nसविनय निवेदन है कि मैं ${name} ${father?"पुत्र/पुत्री/पत्नी "+father:""}, निवासी ${address}, आपके समक्ष निम्न निवेदन प्रस्तुत करता/करती हूँ:\n\n${body}\n\nअतः आपसे विनम्र निवेदन है कि मेरे आवेदन पर नियमानुसार विचार कर आवश्यक कार्यवाही करने की कृपा करें।\n\nधन्यवाद।\n\nप्रार्थी: ${name}\nमोबाइल: ${appPhone.value}\nपता: ${address}\nदिनांक: ${date}`;
 }
 applicationOutput.value=text;
 }
