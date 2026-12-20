@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#172033}
+header{background:#123b70;color:white;padding:22px;text-align:center}
+header h1{margin:0}
+nav{background:#09264b;padding:12px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button{background:#1765bd;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer;margin:3px}
+button:hover{background:#084a94}
+main{max-width:1000px;margin:auto;padding:15px}
+section{background:white;padding:20px;margin:15px 0;border-radius:12px;box-shadow:0 2px 9px #0001}
+h2{color:#174d85}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #bbc7d5;border-radius:6px;font-size:16px}
+textarea{min-height:130px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.card{background:#eaf3ff;padding:18px;border-radius:10px;text-align:center}
+.hidden{display:none}
+.record{padding:12px;border-bottom:1px solid #ddd}
+footer{text-align:center;padding:20px;color:#555}
+@media print{
+ header,nav,.no-print,button{display:none!important}
+ body{background:white}
+ section{box-shadow:none}
+ #application{display:block!important}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Digital Studio</h1>
+<p>आपकी डिजिटल सेवाओं का एक स्थान</p>
+<p>Your Digital Services Partner</p>
+</header>
+
+<nav class="no-print">
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('customer')">Customer Registration</button>
+<button onclick="showPage('search')">Customer Search</button>
+<button onclick="showPage('writer')">Application Writer</button>
+</nav>
+
+<main>
+
+<section id="home">
+<h2>Welcome to Digital Studio</h2>
+<p>यहाँ डिजिटल आवेदन और दस्तावेज तैयार करें।</p>
+<div class="grid">
+<div class="card"><h3>Customer Registration</h3><p>ग्राहक का विवरण जोड़ें।</p></div>
+<div class="card"><h3>Customer Search</h3><p>ग्राहक का रिकॉर्ड खोजें।</p></div>
+<div class="card"><h3>Application Writer</h3><p>आवेदन तैयार करें।</p></div>
+<div class="card"><h3>Print / PDF</h3><p>आवेदन प्रिंट करें या PDF सेव करें।</p></div>
+</div>
+</section>
+
+<section id="customer" class="hidden">
+<h2>Customer Registration / ग्राहक पंजीकरण</h2>
+<label>Customer Name / ग्राहक का नाम</label>
+<input id="cname" placeholder="पूरा नाम">
+<label>Mobile Number / मोबाइल नंबर</label>
+<input id="mobile" type="tel" maxlength="10" placeholder="मोबाइल नंबर">
+<label>Address / पता</label>
+<textarea id="address" placeholder="पूरा पता"></textarea>
+<button onclick="saveCustomer()">Save Customer</button>
+<p id="saveMsg"></p>
+</section>
+
+<section id="search" class="hidden">
+<h2>Customer Search / ग्राहक खोजें</h2>
+<input id="searchBox" placeholder="नाम या मोबाइल नंबर लिखें" oninput="searchCustomer()">
+<div id="results"></div>
+</section>
+
+<section id="writer" class="hidden">
+<h2>Application Writer / आवेदन लेखक</h2>
+<label>भाषा / Language</label>
+<select id="language">
+<option value="hi">हिंदी</option>
+<option value="en">English</option>
+</select>
+
+<label>आवेदक का नाम</label>
+<input id="appName" placeholder="नाम लिखें">
+
+<label>पिता का नाम</label>
+<input id="father" placeholder="पिता का नाम">
+
+<label>पता</label>
+<input id="appAddress" placeholder="पता">
+
+<label>सेवा / आवेदन का प्रकार</label>
+<select id="appType">
+<option value="general">सामान्य आवेदन</option>
+<option value="leave">अवकाश आवेदन</option>
+<option value="complaint">शिकायत पत्र</option>
+<option value="request">अनुरोध पत्र</option>
+</select>
+
+<label>विषय / Subject</label>
+<input id="subject" placeholder="आवेदन का विषय">
+
+<label>आवेदन का विवरण</label>
+<textarea id="details" placeholder="अपनी बात लिखें"></textarea>
+
+<button onclick="makeApplication()">आवेदन तैयार करें</button>
+
+<div id="application" class="hidden">
+<hr>
+<div id="paper"></div>
+<div class="no-print">
+<button onclick="window.print()">Print / Save PDF</button>
+<button onclick="downloadText()">Download TXT</button>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Customer Records / ग्राहक रिकॉर्ड</h2>
+<div id="allRecords"></div>
+</section>
+
+</main>
+
+<footer>
+<p>© 2026 Digital Studio | All Rights Reserved</p>
+</footer>
+
+<script>
+let customers=JSON.parse(localStorage.getItem("ds_customers")||"[]");
+
+function showPage(id){
+document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+if(id==="search") searchCustomer();
+if(id==="customer") document.getElementById("saveMsg").textContent="";
+renderRecords();
+}
+
+function saveCustomer(){
+let name=document.getElementById("cname").value.trim();
+let mobile=document.getElementById("mobile").value.trim();
+let address=document.getElementById("address").value.trim();
+
+if(!name||!mobile){
+alert("नाम और मोबाइल नंबर भरें");
+return;
+}
+if(!/^\d{10}$/.test(mobile)){
+alert("10 अंकों का मोबाइल नंबर लिखें");
+return;
+}
+customers.push({id:Date.now(),name,mobile,address});
+localStorage.setItem("ds_customers",JSON.stringify(customers));
+document.getElementById("saveMsg").textContent="ग्राहक सफलतापूर्वक सेव हो गया!";
+document.getElementById("cname").value="";
+document.getElementById("mobile").value="";
+document.getElementById("address").value="";
+renderRecords();
+}
+
+function searchCustomer(){
+let q=document.getElementById("searchBox").value.toLowerCase();
+let found=customers.filter(c=>c.name.toLowerCase().includes(q)||c.mobile.includes(q));
+document.getElementById("results").innerHTML=found.map(c=>
+`<div class="record"><b>${escapeHTML(c.name)}</b><br>
+${escapeHTML(c.mobile)}<br>${escapeHTML(c.address)}
+<br><button onclick="useCustomer(${c.id})">Use in Application</button></div>`
+).join("")||"कोई ग्राहक नहीं मिला";
+}
+
+function useCustomer(id){
+let c=customers.find(x=>x.id===id);
+if(!c)return;
+document.getElementById("appName").value=c.name;
+document.getElementById("appAddress").value=c.address;
+showPage("writer");
+}
+
+function renderRecords(){
+let el=document.getElementById("allRecords");
+if(!el)return;
+el.innerHTML=customers.map(c=>
+<div class="record">${escapeHTML(c.name)} — ${escapeHTML(c.mobile)}</div>
+).join("")||"अभी कोई ग्राहक रिकॉर्ड नहीं है।";
+}
+
+function escapeHTML(s){
+return String(s||"").replace(/[&<>"']/g,x=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[x]));
+}
+
+let lastApplication="";
+
+function makeApplication(){
+let lang=document.getElementById("language").value;
+let name=document.getElementById("appName").value.trim();
+let father=document.getElementById("father").value.trim();
+let address=document.getElementById("appAddress").value.trim();
+let subject=document.getElementById("subject").value.trim();
+let details=document.getElementById("details").value.trim();
+let type=document.getElementById("appType").value;
+
+if(!name||!subject||!details){
+alert("नाम, विषय और विवरण भरें");
+return;
+}
+
+let typeHindi={
+general:"सामान्य आवेदन",
+leave:"अवकाश आवेदन",
+complaint:"शिकायत पत्र",
+request:"अनुरोध पत्र"
+};
+let typeEnglish={
+general:"General Application",
+leave:"Leave Application",
+complaint:"Complaint Letter",
+request:"Request Letter"
+};
+
+let html="";
+if(lang==="hi"){
+html=`<h2 style="text-align:center">आवेदन पत्र</h2>
+<p><b>सेवा में,</b><br>संबंधित अधिकारी महोदय/महोदया</p>
+<p><b>विषय:</b> ${escapeHTML(subject)}</p>
+<p>महोदय/महोदया,</p>
+<p>${escapeHTML(details).replace(/\n/g,"<br>")}</p>
+<p>धन्यवाद।</p>
+<p><b>आवेदक:</b> ${escapeHTML(name)}<br>
+<b>पिता का नाम:</b> ${escapeHTML(father)}<br>
+<b>पता:</b> ${escapeHTML(address)}<br>
+<b>दिनांक:</b> ${new Date().toLocaleDateString("hi-IN")}</p>`;
+}else{
+html=`<h2 style="text-align:center">APPLICATION</h2>
+<p>To,<br>The Concerned Officer</p>
+<p><b>Subject:</b> ${escapeHTML(subject)}</p>
+<p>Respected Sir/Madam,</p>
+<p>${escapeHTML(details).replace(/\n/g,"<br>")}</p>
+<p>Thank you.</p>
+<p><b>Applicant:</b> ${escapeHTML(name)}<br>
+<b>Father's Name:</b> ${escapeHTML(father)}<br>
+<b>Address:</b> ${escapeHTML(address)}<br>
+<b>Date:</b> ${new Date().toLocaleDateString("en-IN")}</p>`;
+}
+lastApplication=${typeHindi[type]} / ${typeEnglish[type]}\n${subject}\n${details}\n${name}\n${father}\n${address};
+document.getElementById("paper").innerHTML=html;
+document.getElementById("application").classList.remove("hidden");
+}
+
+function downloadText(){
+let blob=new Blob([lastApplication],{type:"text/plain;charset=utf-8"});
+let a=document.createElement("a");
+a.href=URL.createObjectURL(blob);
+a.download="Digital-Studio-Application.txt";
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+renderRecords();
+</script>
+</body>
+</html>
