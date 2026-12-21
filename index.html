@@ -419,5 +419,23 @@ reader.readAsText(file);
 
 appDate.value=new Date().toISOString().slice(0,10);
 </script>
+  <section id="adminPanel" style="display:none;padding:20px;background:#f1f5f9;">
+  <h2>Digital Studio - Admin Panel</h2>
+  <p>स्वागत है Admin!</p>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <div style="background:white;padding:15px;border-radius:10px;">
+      <h3>ग्राहक</h3>
+      <p id="adminCustomerCount">0</p>
+    </div>
+
+    <div style="background:white;padding:15px;border-radius:10px;">
+      <h3>ऑर्डर</h3>
+      <p id="adminOrderCount">0</p>
+    </div>
+  </div>
+  <h3>ग्राहक सूची</h3>
+  <div id="adminCustomerList">ग्राहक सूची यहाँ दिखेगी।</div>
+</section>
 </body>
 </html>
