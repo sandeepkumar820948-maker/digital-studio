@@ -441,5 +441,25 @@ appDate.value=new Date().toISOString().slice(0,10);
 style="position:fixed;bottom:15px;right:15px;background:#063b83;color:white;padding:12px;border:0;border-radius:8px;z-index:9999;">
 Admin Dashboard
 </button>
+  <script>
+function updateAdminPanel(){
+  const customers = getData("digitalStudioCustomers") || [];
+  const count = document.getElementById("adminCustomerCount");
+  const list = document.getElementById("adminCustomerList");
+
+  count.textContent = customers.length;
+  list.innerHTML = "";
+
+  customers.forEach(c => {
+    const item = document.createElement("p");
+    item.textContent = (c.name || "") + " - " + (c.phone || "");
+    list.appendChild(item);
+  });
+}
+
+document.querySelector(
+  'button[onclick*="adminPanel"]'
+).addEventListener("click", updateAdminPanel);
+</script>
 </body>
 </html>
