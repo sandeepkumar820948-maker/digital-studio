@@ -940,5 +940,59 @@ function registerInternationalCustomer() {
   document.getElementById("intService").value = "";
 }
 </script>
+  <section style="padding:20px;margin:20px;background:#f0f7ff;border-radius:12px;">
+  <h2>🌍 International Help & Support</h2>
+
+  <input id="helpName" placeholder="Your Name" style="display:block;padding:12px;margin:10px 0;width:90%;">
+
+  <input id="helpEmail" type="email" placeholder="Your Email" style="display:block;padding:12px;margin:10px 0;width:90%;">
+
+  <select id="helpTopic" style="display:block;padding:12px;margin:10px 0;width:95%;">
+    <option value="">Select Help Topic</option>
+    <option>Application Writing</option>
+    <option>Resume / Bio-data</option>
+    <option>Translation</option>
+    <option>PDF Help</option>
+    <option>Other Support</option>
+  </select>
+
+  <textarea id="helpDetails" placeholder="Write your question..." style="display:block;padding:12px;margin:10px 0;width:90%;"></textarea>
+
+  <button onclick="saveHelpRequest()" style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
+    Submit Request
+  </button>
+
+  <p id="helpMessage"></p>
+</section>
+
+<script>
+function saveHelpRequest() {
+  const name = document.getElementById("helpName").value.trim();
+  const email = document.getElementById("helpEmail").value.trim();
+  const topic = document.getElementById("helpTopic").value;
+  const details = document.getElementById("helpDetails").value.trim();
+
+  if (!name || !email || !topic || !details) {
+    document.getElementById("helpMessage").textContent = "Please fill all fields.";
+    return;
+  }
+
+  const requests = JSON.parse(localStorage.getItem("digitalStudioSupport") || "[]");
+
+  requests.push({
+    name, email, topic, details,
+    date: new Date().toLocaleString(),
+    status: "Pending"
+  });
+
+  localStorage.setItem("digitalStudioSupport", JSON.stringify(requests));
+
+  document.getElementById("helpMessage").textContent = "Your request has been saved!";
+  document.getElementById("helpName").value = "";
+  document.getElementById("helpEmail").value = "";
+  document.getElementById("helpTopic").value = "";
+  document.getElementById("helpDetails").value = "";
+}
+</script>
 </body>
 </html>
