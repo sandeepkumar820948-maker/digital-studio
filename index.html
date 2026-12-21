@@ -578,9 +578,9 @@ function checkMyOrder() {
     Resume बनाएं
   </button>
 
-  <button onclick="window.print()" style="padding:12px;margin:8px;">
-    PDF / Print
-  </button>
+    <button onclick="printResume()" style="padding:12px;margin:8px;background:#063b83;color:white;border:0;border-radius:8px;">
+  PDF Download
+</button>
 
   <div id="resumeOutput" style="background:white;padding:20px;margin-top:15px;"></div>
 </section>
@@ -617,6 +617,35 @@ output.style.minHeight = "200px";
     p.textContent = value;
     output.appendChild(p);
   });
+}
+</script>
+  <script>
+function printResume() {
+  const content = document.getElementById("resumeOutput").innerHTML;
+
+  if (!content.trim()) {
+    alert("पहले Resume बनाएं।");
+    return;
+  }
+
+  const win = window.open("", "_blank");
+
+  win.document.write(`
+    <html>
+    <head>
+      <title>My Resume</title>
+      <style>
+        body { font-family: Arial; padding: 30px; color: black; }
+        h2 { text-align: center; }
+      </style>
+    </head>
+    <body>${content}</body>
+    </html>
+  `);
+
+  win.document.close();
+  win.focus();
+  win.print();
 }
 </script>
 </body>
