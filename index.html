@@ -461,5 +461,39 @@ document.querySelector(
   'button[onclick*="adminPanel"]'
 ).addEventListener("click", updateAdminPanel);
 </script>
+  <section id="customerOrder" style="padding:20px;background:#eef4ff;border-radius:12px;margin:20px;">
+  <h2>Customer Order Form</h2>
+  <form id="orderForm">
+    <input id="orderName" placeholder="ग्राहक का नाम" required style="display:block;padding:12px;margin:10px 0;width:90%;">
+    <input id="orderPhone" placeholder="मोबाइल नंबर" required style="display:block;padding:12px;margin:10px 0;width:90%;">
+    <select id="orderService" required style="display:block;padding:12px;margin:10px 0;width:95%;">
+      <option value="">सेवा चुनें</option>
+      <option>Application Writing</option>
+      <option>Resume / Bio-data</option>
+      <option>Letter Writing</option>
+      <option>Other Digital Service</option>
+    </select>
+    <textarea id="orderDetails" placeholder="ऑर्डर की जानकारी" required style="display:block;padding:12px;margin:10px 0;width:90%;"></textarea>
+    <button type="submit" style="padding:12px 20px;background:#063b83;color:white;border:0;border-radius:8px;">Submit Order</button>
+  </form>
+  <p id="orderMessage"></p>
+</section>
+<script>
+document.getElementById("orderForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  const orders = JSON.parse(localStorage.getItem("digitalStudioOrders") || "[]");
+  orders.push({
+    id: Date.now(),
+    name: document.getElementById("orderName").value,
+    phone: document.getElementById("orderPhone").value,
+    service: document.getElementById("orderService").value,
+    details: document.getElementById("orderDetails").value,
+    status: "Pending"
+  });
+  localStorage.setItem("digitalStudioOrders", JSON.stringify(orders));
+  document.getElementById("orderMessage").textContent = "आपका ऑर्डर सेव हो गया!";
+  this.reset();
+});
+</script>
 </body>
 </html>
