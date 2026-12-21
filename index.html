@@ -523,5 +523,46 @@ document.getElementById("orderForm").addEventListener("submit", function(e) {
   this.reset();
 });
 </script>
+  <section style="padding:20px;background:#eef4ff;margin:20px;border-radius:12px;">
+  <h2>अपना ऑर्डर स्टेटस देखें</h2>
+
+  <input id="checkPhone" type="tel"
+  placeholder="अपना मोबाइल नंबर लिखें"
+  style="padding:12px;width:90%;">
+
+  <button onclick="checkMyOrder()"
+  style="padding:12px;background:#063b83;color:white;border:0;margin-top:10px;">
+  स्टेटस देखें
+  </button>
+
+  <div id="myOrderResult" style="margin-top:15px;"></div>
+</section>
+
+<script>
+function checkMyOrder() {
+  const phone = document.getElementById("checkPhone").value.trim();
+  const orders = JSON.parse(localStorage.getItem("digitalStudioOrders") || "[]");
+  const result = document.getElementById("myOrderResult");
+
+  const found = orders.filter(order => order.phone === phone);
+
+  if (!phone) {
+    result.textContent = "कृपया मोबाइल नंबर भरें।";
+    return;
+  }
+
+  if (found.length === 0) {
+    result.textContent = "इस नंबर से कोई ऑर्डर नहीं मिला।";
+    return;
+  }
+
+  result.innerHTML = "";
+  found.forEach(order => {
+    const item = document.createElement("p");
+    item.textContent = order.service + " — स्थिति: " + (order.status || "Pending");
+    result.appendChild(item);
+  });
+}
+</script>
 </body>
 </html>
