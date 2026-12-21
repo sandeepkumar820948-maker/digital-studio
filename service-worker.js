@@ -4,7 +4,8 @@ const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon.svg"
+  "./icon.svg",
+  "./offline-test.html"
 ];
 
 self.addEventListener("install", event => {
