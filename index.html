@@ -859,5 +859,86 @@ function sendOrdersWhatsApp() {
   );
 }
 </script>
+  <section style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
+  <h2>🌍 International Customer Registration</h2>
+
+  <input id="intName" placeholder="पूरा नाम" required style="display:block;padding:12px;margin:10px 0;width:90%;">
+
+  <input id="intEmail" type="email" placeholder="Email Address" style="display:block;padding:12px;margin:10px 0;width:90%;">
+
+  <select id="intCountry" style="display:block;padding:12px;margin:10px 0;width:95%;">
+    <option value="91">India (+91)</option>
+    <option value="1">USA / Canada (+1)</option>
+    <option value="44">United Kingdom (+44)</option>
+    <option value="971">UAE (+971)</option>
+    <option value="966">Saudi Arabia (+966)</option>
+    <option value="92">Pakistan (+92)</option>
+    <option value="880">Bangladesh (+880)</option>
+    <option value="977">Nepal (+977)</option>
+    <option value="94">Sri Lanka (+94)</option>
+    <option value="61">Australia (+61)</option>
+    <option value="49">Germany (+49)</option>
+    <option value="33">France (+33)</option>
+    <option value="81">Japan (+81)</option>
+    <option value="86">China (+86)</option>
+    <option value="65">Singapore (+65)</option>
+    <option value="27">South Africa (+27)</option>
+    <option value="234">Nigeria (+234)</option>
+    <option value="55">Brazil (+55)</option>
+    <option value="7">Russia (+7)</option>
+  </select>
+
+  <input id="intPhone" type="tel" placeholder="मोबाइल नंबर (बिना Country Code)" required style="display:block;padding:12px;margin:10px 0;width:90%;">
+
+  <select id="intService" style="display:block;padding:12px;margin:10px 0;width:95%;">
+    <option value="">सेवा चुनें</option>
+    <option>Application Writing</option>
+    <option>Resume / Bio-data</option>
+    <option>Letter Writing</option>
+    <option>Other Digital Service</option>
+  </select>
+
+  <button onclick="registerInternationalCustomer()" style="padding:12px 20px;background:#063b83;color:white;border:0;border-radius:8px;">
+    Register Now
+  </button>
+
+  <p id="intMessage"></p>
+</section>
+
+<script>
+function registerInternationalCustomer() {
+  const name = document.getElementById("intName").value.trim();
+  const email = document.getElementById("intEmail").value.trim();
+  const country = document.getElementById("intCountry").value;
+  const phone = document.getElementById("intPhone").value.replace(/\D/g, "");
+  const service = document.getElementById("intService").value;
+  const message = document.getElementById("intMessage");
+
+  if (!name || !phone || !service) {
+    message.textContent = "नाम, मोबाइल नंबर और सेवा भरें।";
+    return;
+  }
+
+  const customers = JSON.parse(localStorage.getItem("digitalStudioCustomers") || "[]");
+
+  customers.push({
+    name,
+    email,
+    countryCode: "+" + country,
+    phone,
+    fullPhone: "+" + country + phone,
+    service,
+    registrationType: "International"
+  });
+
+  localStorage.setItem("digitalStudioCustomers", JSON.stringify(customers));
+
+  message.textContent = "Registration सफल हुआ!";
+  document.getElementById("intName").value = "";
+  document.getElementById("intEmail").value = "";
+  document.getElementById("intPhone").value = "";
+  document.getElementById("intService").value = "";
+}
+</script>
 </body>
 </html>
