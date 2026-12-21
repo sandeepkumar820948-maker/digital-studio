@@ -1077,5 +1077,85 @@ function saveHelpRequest() {
   updateCurrency();
 })();
 </script>
+  <section id="dsCurrencyTool" style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
+  <h2>🌍 International Currency Converter</h2>
+
+  <label>मुद्रा चुनें / Select Currency</label>
+  <select id="dsCurrencyChoice" style="display:block;padding:12px;margin:10px 0;width:100%;">
+    <option value="INR">India - INR ₹</option>
+    <option value="USD">USA - USD $</option>
+    <option value="EUR">Euro - EUR €</option>
+    <option value="GBP">UK - GBP £</option>
+    <option value="AED">UAE - AED</option>
+    <option value="SAR">Saudi Arabia - SAR</option>
+    <option value="CAD">Canada - CAD $</option>
+    <option value="AUD">Australia - AUD $</option>
+    <option value="NPR">Nepal - NPR</option>
+    <option value="BDT">Bangladesh - BDT ৳</option>
+    <option value="PKR">Pakistan - PKR</option>
+    <option value="LKR">Sri Lanka - LKR</option>
+    <option value="SGD">Singapore - SGD $</option>
+    <option value="JPY">Japan - JPY ¥</option>
+    <option value="CNY">China - CNY ¥</option>
+    <option value="CHF">Switzerland - CHF</option>
+    <option value="ZAR">South Africa - ZAR</option>
+    <option value="BRL">Brazil - BRL</option>
+    <option value="RUB">Russia - RUB</option>
+    <option value="NZD">New Zealand - NZD $</option>
+  </select>
+
+  <label>रकम (INR ₹)</label>
+  <input id="dsCurrencyAmount" type="number" min="0" step="any"
+    placeholder="जैसे 100"
+    style="display:block;padding:12px;margin:10px 0;width:90%;">
+
+  <button type="button" onclick="dsConvertCurrency()"
+    style="padding:12px 20px;background:#063b83;color:white;border:0;border-radius:8px;">
+    Convert Now
+  </button>
+
+  <p id="dsCurrencyResult">रूपांतरण का परिणाम यहाँ दिखेगा।</p>
+  <small id="dsCurrencyDate"></small>
+</section>
+
+<script>
+async function dsConvertCurrency() {
+  const amount = Number(document.getElementById("dsCurrencyAmount").value);
+  const currency = document.getElementById("dsCurrencyChoice").value;
+  const result = document.getElementById("dsCurrencyResult");
+  const date = document.getElementById("dsCurrencyDate");
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    result.textContent = "कृपया 0 से अधिक सही रकम लिखें।";
+    return;
+  }
+
+  result.textContent = "Live exchange rate प्राप्त हो रही है...";
+  date.textContent = "";
+
+  try {
+    const response = await fetch("https://open.er-api.com/v6/latest/INR");
+    if (!response.ok) throw new Error("Network error");
+
+    const data = await response.json();
+    const rate = data.rates && data.rates[currency];
+
+    if (data.result !== "success" || !rate) {
+      throw new Error("Rate unavailable");
+    }
+
+    const converted = amount * rate;
+
+    result.textContent = amount.toLocaleString("en-IN") +
+      " INR = " + converted.toLocaleString("en-US", {
+        maximumFractionDigits: 2
+      }) + " " + currency;
+
+    date.textContent = "Rate updated: " + data.time_last_update_utc;
+  } catch (error) {
+    result.textContent = "Live rate अभी उपलब्ध नहीं है। इंटरनेट जाँचकर दोबारा कोशिश करें।";
+  }
+}
+</script>
 </body>
 </html>
