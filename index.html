@@ -444,17 +444,8 @@ style="position:fixed;bottom:15px;right:15px;background:#063b83;color:white;padd
 Admin Dashboard
 </button>
   <script>
-function updateAdminPanel() {
-  const customers = JSON.parse(localStorage.getItem("digitalStudioCustomers") || "[]");
-  const orders = JSON.parse(localStorage.getItem("digitalStudioOrders") || "[]");
 
-  document.getElementById("adminCustomerCount").textContent = customers.length;
-  document.getElementById("adminOrderCount").textContent = orders.length;
-
-  const orderList = document.getElementById("adminOrderList");
-  orderList.innerHTML = "";
-  
-  function updateAdminPanel() {
+    function updateAdminPanel() {
   const customers = JSON.parse(localStorage.getItem("digitalStudioCustomers") || "[]");
   const orders = JSON.parse(localStorage.getItem("digitalStudioOrders") || "[]");
 
@@ -465,13 +456,34 @@ function updateAdminPanel() {
   orderList.innerHTML = "";
 
   orders.forEach(order => {
-    const item = document.createElement("p");
-    item.textContent =
-      order.name + " | " + order.phone + " | " +
-      order.service + " | " + order.status;
+    const item = document.createElement("div");
+    item.style.padding = "12px";
+    item.style.margin = "8px 0";
+    item.style.background = "white";
+
+    const info = document.createElement("p");
+    info.textContent = order.name + " | " + order.phone + " | " + order.service;
+
+    const status = document.createElement("select");
+
+    ["Pending", "Processing", "Completed"].forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      status.appendChild(option);
+    });
+
+    status.value = order.status || "Pending";
+
+    status.addEventListener("change", function() {
+      order.status = this.value;
+      localStorage.setItem("digitalStudioOrders", JSON.stringify(orders));
+    });
+
+    item.appendChild(info);
+    item.appendChild(status);
     orderList.appendChild(item);
   });
-}
 }
 document.querySelector(
   'button[onclick*="adminPanel"]'
