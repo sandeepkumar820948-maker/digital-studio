@@ -435,28 +435,33 @@ appDate.value=new Date().toISOString().slice(0,10);
     </div>
   </div>
   <h3>ग्राहक सूची</h3>
-  <div id="adminCustomerList">ग्राहक सूची यहाँ दिखेगी।</div>
+  <div id="adminCustomerList">ग्राहक सूची यहाँ दिखेगी।</div
+   <h3>ऑर्डर सूची</h3>
+<div id="adminOrderList">अभी कोई ऑर्डर नहीं है।</div>                                                 
 </section>
   <button onclick="document.getElementById('adminPanel').style.display='block'"
 style="position:fixed;bottom:15px;right:15px;background:#063b83;color:white;padding:12px;border:0;border-radius:8px;z-index:9999;">
 Admin Dashboard
 </button>
   <script>
-function updateAdminPanel(){
-  const customers = getData("digitalStudioCustomers") || [];
-  const count = document.getElementById("adminCustomerCount");
-  const list = document.getElementById("adminCustomerList");
+function updateAdminPanel() {
+  const customers = JSON.parse(localStorage.getItem("digitalStudioCustomers") || "[]");
+  const orders = JSON.parse(localStorage.getItem("digitalStudioOrders") || "[]");
 
-  count.textContent = customers.length;
-  list.innerHTML = "";
+  document.getElementById("adminCustomerCount").textContent = customers.length;
+  document.getElementById("adminOrderCount").textContent = orders.length;
 
-  customers.forEach(c => {
+  const orderList = document.getElementById("adminOrderList");
+  orderList.innerHTML = "";
+
+  orders.forEach(order => {
     const item = document.createElement("p");
-    item.textContent = (c.name || "") + " - " + (c.phone || "");
-    list.appendChild(item);
+    item.textContent =
+      order.name + " | " + order.phone + " | " +
+      order.service + " | " + order.status;
+    orderList.appendChild(item);
   });
 }
-
 document.querySelector(
   'button[onclick*="adminPanel"]'
 ).addEventListener("click", updateAdminPanel);
