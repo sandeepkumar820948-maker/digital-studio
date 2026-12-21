@@ -600,6 +600,12 @@ function makeResume() {
   }
 
   const output = document.getElementById("resumeOutput");
+  output.style.display = "block";
+output.style.color = "#000";
+output.style.background = "#fff";
+output.style.padding = "20px";
+output.style.width = "100%";
+output.style.minHeight = "200px";
   output.replaceChildren();
 
   const heading = document.createElement("h2");
