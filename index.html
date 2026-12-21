@@ -564,5 +564,54 @@ function checkMyOrder() {
   });
 }
 </script>
+  <section style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
+  <h2>Resume / Bio-data Maker</h2>
+
+  <input id="resumeName" placeholder="पूरा नाम" style="display:block;padding:12px;margin:8px;width:90%;">
+  <input id="resumePhone" placeholder="मोबाइल नंबर" style="display:block;padding:12px;margin:8px;width:90%;">
+  <input id="resumeEmail" placeholder="ईमेल" style="display:block;padding:12px;margin:8px;width:90%;">
+  <input id="resumeEducation" placeholder="शिक्षा" style="display:block;padding:12px;margin:8px;width:90%;">
+  <input id="resumeSkills" placeholder="कौशल" style="display:block;padding:12px;margin:8px;width:90%;">
+  <textarea id="resumeExperience" placeholder="अनुभव / अन्य जानकारी" style="display:block;padding:12px;margin:8px;width:90%;"></textarea>
+
+  <button onclick="makeResume()" style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
+    Resume बनाएं
+  </button>
+
+  <button onclick="window.print()" style="padding:12px;margin:8px;">
+    PDF / Print
+  </button>
+
+  <div id="resumeOutput" style="background:white;padding:20px;margin-top:15px;"></div>
+</section>
+
+<script>
+function makeResume() {
+  const name = document.getElementById("resumeName").value.trim();
+  const phone = document.getElementById("resumePhone").value.trim();
+  const email = document.getElementById("resumeEmail").value.trim();
+  const education = document.getElementById("resumeEducation").value.trim();
+  const skills = document.getElementById("resumeSkills").value.trim();
+  const experience = document.getElementById("resumeExperience").value.trim();
+
+  if (!name || !phone || !education) {
+    alert("नाम, मोबाइल और शिक्षा भरें।");
+    return;
+  }
+
+  const output = document.getElementById("resumeOutput");
+  output.replaceChildren();
+
+  const heading = document.createElement("h2");
+  heading.textContent = name;
+  output.appendChild(heading);
+
+  [phone, email, "शिक्षा: " + education, "कौशल: " + skills, "अनुभव: " + experience].forEach(value => {
+    const p = document.createElement("p");
+    p.textContent = value;
+    output.appendChild(p);
+  });
+}
+</script>
 </body>
 </html>
