@@ -453,6 +453,16 @@ function updateAdminPanel() {
 
   const orderList = document.getElementById("adminOrderList");
   orderList.innerHTML = "";
+  
+  function updateAdminPanel() {
+  const customers = JSON.parse(localStorage.getItem("digitalStudioCustomers") || "[]");
+  const orders = JSON.parse(localStorage.getItem("digitalStudioOrders") || "[]");
+
+  document.getElementById("adminCustomerCount").textContent = customers.length;
+  document.getElementById("adminOrderCount").textContent = orders.length;
+
+  const orderList = document.getElementById("adminOrderList");
+  orderList.innerHTML = "";
 
   orders.forEach(order => {
     const item = document.createElement("p");
@@ -461,6 +471,7 @@ function updateAdminPanel() {
       order.service + " | " + order.status;
     orderList.appendChild(item);
   });
+}
 }
 document.querySelector(
   'button[onclick*="adminPanel"]'
