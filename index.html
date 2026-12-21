@@ -648,5 +648,87 @@ function printResume() {
   win.print();
 }
 </script>
+  <section style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
+  <h2>Letter Writing Tool</h2>
+
+  <input id="letterTo" placeholder="किसके लिए पत्र है?" style="display:block;padding:12px;margin:8px;width:90%;">
+
+  <select id="letterType" style="display:block;padding:12px;margin:8px;width:95%;">
+    <option value="">पत्र का प्रकार चुनें</option>
+    <option>छुट्टी के लिए आवेदन</option>
+    <option>नौकरी के लिए आवेदन</option>
+    <option>शिकायत पत्र</option>
+    <option>प्रधानाचार्य को पत्र</option>
+    <option>बैंक से संबंधित पत्र</option>
+    <option>सामान्य प्रार्थना पत्र</option>
+  </select>
+
+  <input id="letterName" placeholder="अपना नाम" style="display:block;padding:12px;margin:8px;width:90%;">
+
+  <textarea id="letterDetails" placeholder="पत्र लिखने का कारण और जानकारी" style="display:block;padding:12px;margin:8px;width:90%;"></textarea>
+
+  <button onclick="makeLetter()" style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
+    पत्र बनाएं
+  </button>
+
+  <button onclick="printLetter()" style="padding:12px;margin:8px;">
+    PDF Download
+  </button>
+
+  <div id="letterOutput" style="background:white;padding:20px;margin-top:15px;"></div>
+</section>
+
+<script>
+function makeLetter() {
+  const to = document.getElementById("letterTo").value.trim();
+  const type = document.getElementById("letterType").value;
+  const name = document.getElementById("letterName").value.trim();
+  const details = document.getElementById("letterDetails").value.trim();
+
+  if (!to || !type || !name || !details) {
+    alert("कृपया सभी जानकारी भरें।");
+    return;
+  }
+
+  const output = document.getElementById("letterOutput");
+  output.replaceChildren();
+
+  const lines = [
+    "सेवा में,",
+    to,
+    "विषय: " + type,
+    "महोदय/महोदया,",
+    details,
+    "धन्यवाद।",
+    "भवदीय,",
+    name
+  ];
+
+  lines.forEach(line => {
+    const p = document.createElement("p");
+    p.textContent = line;
+    output.appendChild(p);
+  });
+}
+
+function printLetter() {
+  const content = document.getElementById("letterOutput").innerHTML;
+  if (!content.trim()) {
+    alert("पहले पत्र बनाएं।");
+    return;
+  }
+
+  const win = window.open("", "_blank");
+  if (!win) {
+    alert("कृपया नए पेज खोलने की अनुमति दें।");
+    return;
+  }
+
+  win.document.write("<html><head><title>Letter</title><style>body{font-family:Arial;padding:30px;line-height:1.8;color:black;}</style></head><body>" + content + "</body></html>");
+  win.document.close();
+  win.focus();
+  win.print();
+}
+</script>
 </body>
 </html>
