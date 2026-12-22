@@ -441,7 +441,7 @@ appDate.value=new Date().toISOString().slice(0,10);
   <div id="adminCustomerList">ग्राहक सूची यहाँ दिखेगी।</div
    <h3>ऑर्डर सूची</h3>
 <div id="adminOrderList">अभी कोई ऑर्डर नहीं है।</div>
-    const invoiceList = document.getElementById("savedInvoiceList");
+    
 </section>
   <button onclick="document.getElementById('adminPanel').style.display='block'"
 style="position:fixed;bottom:15px;right:15px;background:#063b83;color:white;padding:12px;border:0;border-radius:8px;z-index:9999;">
@@ -506,13 +506,17 @@ if (!admin) {
 if (invoiceError) {
   alert("Invoice Load Error: " + invoiceError.message);
 }
+const invoiceRows = invoices || [];
 
-const adminInvoiceList =
-  document.getElementById("adminInvoiceList");
+const adminInvoiceList = document.getElementById("adminInvoiceList");
+const adminInvoiceCount = document.getElementById("adminInvoiceCount");
+
+if (!adminInvoiceList || !adminInvoiceCount) {
+  throw new Error("Invoice section HTML नहीं मिला।");
+}
 
 adminInvoiceList.replaceChildren();
-    document.getElementById("adminInvoiceCount").textContent =
-  invoices.length;
+adminInvoiceCount.textContent = invoiceRows.length;
 invoices.slice().reverse().forEach(invoice => {
   const item = document.createElement("div");
 
