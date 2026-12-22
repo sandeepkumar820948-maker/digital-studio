@@ -494,6 +494,24 @@ if (!admin) {
 
     const customers = customersResult.data || [];
     const orders = ordersResult.data || [];
+    const invoices = JSON.parse(
+  localStorage.getItem("dsInvoices") || "[]"
+);
+
+const adminInvoiceList =
+  document.getElementById("adminInvoiceList");
+
+adminInvoiceList.replaceChildren();
+
+invoices.slice().reverse().forEach(invoice => {
+  const item = document.createElement("p");
+  item.textContent =
+    invoice.invoice_number + " | " +
+    invoice.customer_name + " | ₹" +
+    Number(invoice.amount).toFixed(2);
+
+  adminInvoiceList.appendChild(item);
+});
     const requests = supportResult.data || [];
 
     document.getElementById("adminCustomerCount").textContent =
