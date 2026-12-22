@@ -1273,6 +1273,28 @@ function dsLoadSupportRequests() {
     });
 
     card.appendChild(info);
+    const whatsapp = document.createElement("button");
+whatsapp.textContent = "WhatsApp Reply";
+whatsapp.type = "button";
+whatsapp.style.cssText =
+  "display:block;margin:10px 0;padding:10px;background:#168b45;color:white;border:0;border-radius:8px;";
+
+whatsapp.addEventListener("click", function () {
+  const phone = String(request.phone || request.mobile || "").replace(/\D/g, "");
+  if (!phone) {
+    alert("इस ग्राहक का मोबाइल नंबर उपलब्ध नहीं है।");
+    return;
+  }
+
+  const message = encodeURIComponent(
+    "नमस्ते " + (request.name || "Customer") +
+    ", Digital Studio Support की ओर से आपकी सहायता के लिए संपर्क कर रहे हैं।"
+  );
+
+  window.open("https://wa.me/" + phone + "?text=" + message, "_blank");
+});
+
+card.appendChild(whatsapp);
     card.appendChild(status);
     list.appendChild(card);
   });
