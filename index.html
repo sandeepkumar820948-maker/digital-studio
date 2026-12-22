@@ -1017,80 +1017,54 @@ style="width:90%;padding:12px;margin:10px 0;">
 </section>
 
 <script>
-function saveHelpRequest() {
+async function saveHelpRequest() {
   const name = document.getElementById("helpName").value.trim();
   const email = document.getElementById("helpEmail").value.trim();
+  const phone = document.getElementById("supportPhone").value.trim();
   const topic = document.getElementById("helpTopic").value;
   const details = document.getElementById("helpDetails").value.trim();
+  const message = document.getElementById("helpMessage");
 
-  if (!name || !email || !topic || !details) {
-    document.getElementById("helpMessage").textContent = "Please fill all fields.";
+  if (!name || !email || !phone || !topic || !details) {
+    message.textContent = "Please fill all fields.";
     return;
   }
 
-  const requests = JSON.parse(localStorage.getItem("digitalStudioSupport") || "[]");
+  message.textContent = "आपकी Request सेव हो रही है...";
 
-  requests.push({
-  name,
-  email,
-  phone: document.getElementById("supportPhone").value.trim(),
-  topic,
-  details,
-  date: new Date().toLocaleString(),
-  status: "Pending"
-});
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
 
-  localStorage.setItem("digitalStudioSupport", JSON.stringify(requests));
+  if (userError || !userData.user) {
+    message.textContent = "पहले Customer Login करें।";
+    return;
+  }
 
-  document.getElementById("helpMessage").textContent = "Your request has been saved!";
+  const { error } = await supabaseClient
+    .from("support_requests")
+    .insert([{
+      user_id: userData.user.id,
+      topic: topic,
+      details: "नाम: " + name +
+        "\nEmail: " + email +
+        "\nPhone: " + phone +
+        "\nसमस्या: " + details,
+      status: "Pending"
+    }]);
+
+  if (error) {
+    message.textContent = "Support Error: " + error.message;
+    return;
+  }
+
+  message.textContent = "आपकी Support Request ऑनलाइन सेव हो गई!";
+
   document.getElementById("helpName").value = "";
   document.getElementById("helpEmail").value = "";
+  document.getElementById("supportPhone").value = "";
   document.getElementById("helpTopic").value = "";
   document.getElementById("helpDetails").value = "";
-}
-</script>
- 
-  <section id="dsCurrencyTool" style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
-  <h2>🌍 International Currency Converter</h2>
-
-  <label>मुद्रा चुनें / Select Currency</label>
-  <select id="dsCurrencyChoice" style="display:block;padding:12px;margin:10px 0;width:100%;">
-    <option value="INR">India - INR ₹</option>
-    <option value="USD">USA - USD $</option>
-    <option value="EUR">Euro - EUR €</option>
-    <option value="GBP">UK - GBP £</option>
-    <option value="AED">UAE - AED</option>
-    <option value="SAR">Saudi Arabia - SAR</option>
-    <option value="CAD">Canada - CAD $</option>
-    <option value="AUD">Australia - AUD $</option>
-    <option value="NPR">Nepal - NPR</option>
-    <option value="BDT">Bangladesh - BDT ৳</option>
-    <option value="PKR">Pakistan - PKR</option>
-    <option value="LKR">Sri Lanka - LKR</option>
-    <option value="SGD">Singapore - SGD $</option>
-    <option value="JPY">Japan - JPY ¥</option>
-    <option value="CNY">China - CNY ¥</option>
-    <option value="CHF">Switzerland - CHF</option>
-    <option value="ZAR">South Africa - ZAR</option>
-    <option value="BRL">Brazil - BRL</option>
-    <option value="RUB">Russia - RUB</option>
-    <option value="NZD">New Zealand - NZD $</option>
-  </select>
-
-  <label>रकम (INR ₹)</label>
-  <input id="dsCurrencyAmount" type="number" min="0" step="any"
-    placeholder="जैसे 100"
-    style="display:block;padding:12px;margin:10px 0;width:90%;">
-
-  <button type="button" onclick="dsConvertCurrency()"
-    style="padding:12px 20px;background:#063b83;color:white;border:0;border-radius:8px;">
-    Convert Now
-  </button>
-
-  <p id="dsCurrencyResult">रूपांतरण का परिणाम यहाँ दिखेगा।</p>
-  <small id="dsCurrencyDate"></small>
-</section>
-
+}  
 <script>
 async function dsConvertCurrency() {
   const amount = Number(document.getElementById("dsCurrencyAmount").value);
