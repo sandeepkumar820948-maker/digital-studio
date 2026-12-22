@@ -528,17 +528,22 @@ invoiceRows.slice().reverse().forEach(invoice => {
 
   const deleteButton = document.createElement("button");
   deleteButton.textContent = "Delete";
-  deleteButton.onclick = function() {
-    if (!confirm("क्या आप यह बिल हटाना चाहते हैं?")) return;
+  deleteButton.onclick = async function() {
+  if (!confirm("क्या आप यह बिल हटाना चाहते हैं?")) return;
 
-    const updatedInvoices = JSON.parse(
-      localStorage.getItem("dsInvoices") || "[]"
-    ).filter(saved => saved.invoice_number !== invoice.invoice_number);
+  const { error } = await supabaseClient
+    .from("invoices")
+    .delete()
+    .eq("id", invoice.id);
 
-    localStorage.setItem("dsInvoices", JSON.stringify(updatedInvoices));
-    updateAdminPanel();
-    showSavedInvoices();
-  };
+  if (error) {
+    alert("Invoice Delete Error: " + error.message);
+    return;
+  }
+
+  alert("बिल सफलतापूर्वक हट गया।");
+  await updateAdminPanel();
+};
 
   item.append(info, deleteButton);
   adminInvoiceList.appendChild(item);
