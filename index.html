@@ -502,6 +502,8 @@ const adminInvoiceList =
   document.getElementById("adminInvoiceList");
 
 adminInvoiceList.replaceChildren();
+    document.getElementById("adminInvoiceCount").textContent =
+  invoices.length;
 
 invoices.slice().reverse().forEach(invoice => {
   const item = document.createElement("p");
