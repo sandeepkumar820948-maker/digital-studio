@@ -497,6 +497,8 @@ if (!admin) {
 
     const customers = customersResult.data || [];
     const orders = ordersResult.data || [];
+    console.log("Customers Loaded:", customers.length);
+console.log("Orders Loaded:", orders.length);
    const { data: invoices, error: invoiceError } =
   await supabaseClient
     .from("invoices")
