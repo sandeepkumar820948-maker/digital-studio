@@ -551,6 +551,8 @@ invoiceRows.slice().reverse().forEach(invoice => {
   adminInvoiceList.appendChild(item);
 });
     const requests = supportResult.data || [];
+    console.log("Support Requests Loaded:", requests.length);
+console.log("Support List Element:", !!supportList);
 
     document.getElementById("adminCustomerCount").textContent =
       customers.length;
