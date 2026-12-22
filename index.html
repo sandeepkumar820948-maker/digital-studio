@@ -1550,7 +1550,7 @@ async function dsCustomerLogout() {
 </section>
 
 <script>
-function makeBill() {
+async function makeBill() {
   const invoiceNumber =
   "DS-" + String(
     Number(localStorage.getItem("dsInvoiceCount") || 0) + 1
@@ -1595,7 +1595,30 @@ localStorage.setItem(
   "dsInvoices",
   JSON.stringify(savedInvoices)
 );
+const { data: userData, error: userError } =
+  await supabaseClient.auth.getUser();
 
+if (userError || !userData.user) {
+  alert("पहले Login करें।");
+} else {
+  const { error: invoiceError } = await supabaseClient
+    .from("invoices")
+    .insert({
+      user_id: userData.user.id,
+      invoice_number: invoiceNumber,
+      business_name: business,
+      customer_name: customer,
+      phone: phone,
+      service: service,
+      amount: amount
+    });
+
+  if (invoiceError) {
+    alert("Online Invoice Error: " + invoiceError.message);
+  } else {
+    alert("Invoice ऑनलाइन सेव हो गया!");
+  }
+}
   const heading = document.createElement("h2");
 heading.textContent = business + " — Invoice " + invoiceNumber;
   output.appendChild(heading);
