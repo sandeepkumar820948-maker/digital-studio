@@ -1537,6 +1537,26 @@ localStorage.setItem(
   }
 
   output.replaceChildren();
+  const invoiceData = {
+  invoice_number: invoiceNumber,
+  business_name: business,
+  customer_name: customer,
+  phone: phone,
+  service: service,
+  amount: amount,
+  created_at: new Date().toISOString()
+};
+
+const savedInvoices = JSON.parse(
+  localStorage.getItem("dsInvoices") || "[]"
+);
+
+savedInvoices.push(invoiceData);
+
+localStorage.setItem(
+  "dsInvoices",
+  JSON.stringify(savedInvoices)
+);
 
   const heading = document.createElement("h2");
 heading.textContent = business + " — Invoice " + invoiceNumber;
