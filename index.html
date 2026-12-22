@@ -919,7 +919,13 @@ style="width:90%;padding:12px;margin:10px 0;">
   const phone = document.getElementById("intPhone").value.replace(/\D/g, "");
   const service = document.getElementById("intService").value;
   const message = document.getElementById("intMessage");
-
+const password = document.getElementById("customerPassword").value;
+const confirmPassword = document.getElementById("confirmPassword").value;
+  
+if (password !== confirmPassword) {
+  alert("दोनों Password एक जैसे होने चाहिए।");
+  return;
+}
   if (!name || !phone || !service) {
     message.textContent = "नाम, मोबाइल नंबर और सेवा भरें।";
     return;
