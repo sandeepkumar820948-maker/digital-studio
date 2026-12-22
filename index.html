@@ -535,7 +535,21 @@ if (!admin) {
 
         if (error) alert("Order Status Error: " + error.message);
       });
-
+      
+const billButton = document.createElement("button");
+billButton.textContent = "Invoice बनाएँ";
+billButton.onclick = function() {
+  document.getElementById("billCustomer").value =
+    (order.details || "").match(/नाम:\s*(.*)/)?.[1] || "";
+  document.getElementById("billService").value =
+    order.service || "";
+  document.getElementById("billPhone").value =
+    (order.details || "").match(/मोबाइल:\s*(.*)/)?.[1] || "";
+  document.getElementById("dsInvoice").scrollIntoView({
+    behavior: "smooth"
+  });
+};
+item.appendChild(billButton);
       item.append(info, status);
       orderList.appendChild(item);
     });
