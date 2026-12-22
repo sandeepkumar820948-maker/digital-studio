@@ -634,54 +634,50 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
   this.reset();
 });
 </script>
-  
-<script>
-function checkMyOrder() {
+  async function checkMyOrder() {
   const phone = document.getElementById("checkPhone").value.trim();
-  const orders = JSON.parse(localStorage.getItem("digitalStudioOrders") || "[]");
   const result = document.getElementById("myOrderResult");
-
-  const found = orders.filter(order => order.phone === phone);
 
   if (!phone) {
     result.textContent = "कृपया मोबाइल नंबर भरें।";
     return;
   }
 
-  if (found.length === 0) {
-    result.textContent = "इस नंबर से कोई ऑर्डर नहीं मिला।";
+  result.textContent = "ऑर्डर खोज रहे हैं...";
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    result.textContent = "पहले Customer Login करें।";
     return;
   }
 
-  result.innerHTML = "";
-  found.forEach(order => {
+  const { data, error } = await supabaseClient
+    .from("orders")
+    .select("service,status,details,created_at")
+    .eq("user_id", userData.user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    result.textContent = "Order Error: " + error.message;
+    return;
+  }
+
+  result.replaceChildren();
+
+  if (!data.length) {
+    result.textContent = "अभी कोई ऑनलाइन ऑर्डर नहीं मिला।";
+    return;
+  }
+
+  data.forEach(order => {
     const item = document.createElement("p");
-    item.textContent = order.service + " — स्थिति: " + (order.status || "Pending");
+    item.textContent =
+      order.service + " — स्थिति: " + order.status;
     result.appendChild(item);
   });
 }
-</script>
-  <section style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
-  <h2>Resume / Bio-data Maker</h2>
-
-  <input id="resumeName" placeholder="पूरा नाम" style="display:block;padding:12px;margin:8px;width:90%;">
-  <input id="resumePhone" placeholder="मोबाइल नंबर" style="display:block;padding:12px;margin:8px;width:90%;">
-  <input id="resumeEmail" placeholder="ईमेल" style="display:block;padding:12px;margin:8px;width:90%;">
-  <input id="resumeEducation" placeholder="शिक्षा" style="display:block;padding:12px;margin:8px;width:90%;">
-  <input id="resumeSkills" placeholder="कौशल" style="display:block;padding:12px;margin:8px;width:90%;">
-  <textarea id="resumeExperience" placeholder="अनुभव / अन्य जानकारी" style="display:block;padding:12px;margin:8px;width:90%;"></textarea>
-
-  <button onclick="makeResume()" style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
-    Resume बनाएं
-  </button>
-
-    <button onclick="printResume()" style="padding:12px;margin:8px;background:#063b83;color:white;border:0;border-radius:8px;">
-  PDF Download
-</button>
-
-  <div id="resumeOutput" style="background:white;padding:20px;margin-top:15px;"></div>
-</section>
-
 <script>
 function makeResume() {
   const name = document.getElementById("resumeName").value.trim();
