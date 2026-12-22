@@ -1513,6 +1513,15 @@ async function dsCustomerLogout() {
 
 <script>
 function makeBill() {
+  const invoiceNumber =
+  "DS-" + String(
+    Number(localStorage.getItem("dsInvoiceCount") || 0) + 1
+  ).padStart(3, "0");
+
+localStorage.setItem(
+  "dsInvoiceCount",
+  Number(invoiceNumber.replace("DS-", ""))
+);
   const business = document.getElementById("billBusiness").value.trim();
   const customer = document.getElementById("billCustomer").value.trim();
   const phone = document.getElementById("billPhone").value.trim();
@@ -1530,7 +1539,7 @@ function makeBill() {
   output.replaceChildren();
 
   const heading = document.createElement("h2");
-  heading.textContent = business + " — Invoice";
+  heading.textContent = business + " - Invoice" + invoiceNumber;
   output.appendChild(heading);
 
   [
