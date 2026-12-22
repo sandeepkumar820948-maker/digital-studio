@@ -1656,5 +1656,62 @@ function sendContactMessage() {
 
   </div>
 </section>
+  <section id="dsFeedback" style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
+  <h2>⭐ Customer Feedback</h2>
+
+  <input id="feedbackName" placeholder="आपका नाम"
+    style="display:block;padding:12px;margin:10px 0;width:90%;">
+
+  <select id="feedbackRating" style="padding:12px;margin:10px 0;">
+    <option value="">Rating चुनें</option>
+    <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+    <option value="4">⭐⭐⭐⭐ Very Good</option>
+    <option value="3">⭐⭐⭐ Good</option>
+    <option value="2">⭐⭐ Average</option>
+    <option value="1">⭐ Needs Improvement</option>
+  </select>
+
+  <textarea id="feedbackText" placeholder="अपना Feedback लिखें"
+    style="display:block;padding:12px;margin:10px 0;width:90%;"></textarea>
+
+  <button onclick="saveFeedback()"
+    style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
+    Submit Feedback
+  </button>
+
+  <p id="feedbackMessage"></p>
+</section>
+
+<script>
+function saveFeedback() {
+  const name = document.getElementById("feedbackName").value.trim();
+  const rating = document.getElementById("feedbackRating").value;
+  const feedback = document.getElementById("feedbackText").value.trim();
+  const message = document.getElementById("feedbackMessage");
+
+  if (!name || !rating || !feedback) {
+    message.textContent = "कृपया सभी जानकारी भरें।";
+    return;
+  }
+
+  const oldData = JSON.parse(
+    localStorage.getItem("dsFeedback") || "[]"
+  );
+
+  oldData.push({
+    name,
+    rating,
+    feedback,
+    date: new Date().toLocaleDateString()
+  });
+
+  localStorage.setItem("dsFeedback", JSON.stringify(oldData));
+
+  message.textContent = "धन्यवाद! आपका Feedback सेव हो गया।";
+  document.getElementById("feedbackName").value = "";
+  document.getElementById("feedbackRating").value = "";
+  document.getElementById("feedbackText").value = "";
+}
+</script>
 </body>
 </html>
