@@ -1928,5 +1928,73 @@ function showSavedInvoices() {
   });
 }
 </script>
+  <section id="dsCustomerProfile" style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
+  <h2>My Customer Profile</h2>
+
+  <input id="profileName" placeholder="आपका नाम">
+  <input id="profileEmail" type="email" placeholder="आपका Email" readonly>
+  <input id="profilePhone" placeholder="मोबाइल नंबर">
+
+  <button onclick="loadCustomerProfile()">Profile देखें</button>
+  <button onclick="saveCustomerProfile()">Profile Update करें</button>
+
+  <p id="profileMessage"></p>
+</section>
+
+<script>
+async function loadCustomerProfile() {
+  const { data: result, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error || !result.user) {
+    document.getElementById("profileMessage").textContent =
+      "पहले Login करें।";
+    return;
+  }
+
+  const user = result.user;
+  document.getElementById("profileEmail").value = user.email || "";
+
+  const { data, error: profileError } = await supabaseClient
+    .from("customers")
+    .select("name, phone")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (profileError) {
+    document.getElementById("profileMessage").textContent =
+      profileError.message;
+    return;
+  }
+
+  document.getElementById("profileName").value = data?.name || "";
+  document.getElementById("profilePhone").value = data?.phone || "";
+}
+
+async function saveCustomerProfile() {
+  const { data: result, error } =
+    await supabaseClient.auth.getUser();
+
+  if (error || !result.user) {
+    document.getElementById("profileMessage").textContent =
+      "पहले Login करें।";
+    return;
+  }
+
+  const user = result.user;
+
+  const { error: saveError } = await supabaseClient
+    .from("customers")
+    .upsert({
+      id: user.id,
+      name: document.getElementById("profileName").value.trim(),
+      email: user.email,
+      phone: document.getElementById("profilePhone").value.trim()
+    });
+
+  document.getElementById("profileMessage").textContent =
+    saveError ? saveError.message : "Profile अपडेट हो गई!";
+}
+</script>
 </body>
 </html>
