@@ -906,7 +906,7 @@ function sendOrdersWhatsApp() {
 </section>
 
 <script>
-function registerInternationalCustomer() {
+  async function registerInternationalCustomer() {
   const name = document.getElementById("intName").value.trim();
   const email = document.getElementById("intEmail").value.trim();
   <input type="password" id="customerPassword"
@@ -932,7 +932,21 @@ if (password !== confirmPassword) {
   }
 
   const customers = JSON.parse(localStorage.getItem("digitalStudioCustomers") || "[]");
+const { data, error } = await supabaseClient.auth.signUp({
+  email: customer.email,
+  password: password,
+  options: {
+    data: {
+      name: customer.name,
+      phone: customer.fullPhone
+    }
+  }
+});
 
+if (error) {
+  alert("Registration Error: " + error.message);
+  return;
+}
   customers.push({
     name,
     email,
