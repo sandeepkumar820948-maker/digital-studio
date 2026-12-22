@@ -465,10 +465,16 @@ async function updateAdminPanel() {
         .eq("user_id", userData.user.id)
         .maybeSingle();
 
-    if (adminError || !admin) {
-      alert("Admin Access नहीं मिला।");
-      return;
-    }
+    
+    if (adminError) {
+  alert("Admin Check Error: " + adminError.message);
+  return;
+}
+
+if (!admin) {
+  alert("Admin ID नहीं मिली।");
+  return;
+}
 
     const [customersResult, ordersResult, supportResult] =
       await Promise.all([
