@@ -909,6 +909,12 @@ function sendOrdersWhatsApp() {
 function registerInternationalCustomer() {
   const name = document.getElementById("intName").value.trim();
   const email = document.getElementById("intEmail").value.trim();
+  <input type="password" id="customerPassword"
+placeholder="Create Password" required
+style="width:90%;padding:12px;margin:10px 0;">
+<input type="password" id="confirmPassword"
+placeholder="Confirm Password" required
+style="width:90%;padding:12px;margin:10px 0;">
   const country = document.getElementById("intCountry").value;
   const phone = document.getElementById("intPhone").value.replace(/\D/g, "");
   const service = document.getElementById("intService").value;
