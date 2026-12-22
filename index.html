@@ -507,37 +507,44 @@ document.querySelector(
   <p id="orderMessage"></p>
 </section>
 <script>
-document.getElementById("orderForm").addEventListener("submit", function(e) {
+document.getElementById("orderForm").addEventListener("submit", async function(e) {
   e.preventDefault();
-  const orders = JSON.parse(localStorage.getItem("digitalStudioOrders") || "[]");
-  orders.push({
-    id: Date.now(),
-    name: document.getElementById("orderName").value,
-    phone: document.getElementById("orderPhone").value,
-    service: document.getElementById("orderService").value,
-    details: document.getElementById("orderDetails").value,
-    status: "Pending"
-  });
-  localStorage.setItem("digitalStudioOrders", JSON.stringify(orders));
-  document.getElementById("orderMessage").textContent = "आपका ऑर्डर सेव हो गया!";
+
+  const message = document.getElementById("orderMessage");
+  const name = document.getElementById("orderName").value.trim();
+  const phone = document.getElementById("orderPhone").value.trim();
+  const service = document.getElementById("orderService").value;
+  const details = document.getElementById("orderDetails").value.trim();
+
+  message.textContent = "ऑर्डर सेव हो रहा है...";
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    message.textContent = "पहले Customer Login करें।";
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("orders")
+    .insert([{
+      user_id: userData.user.id,
+      service: service,
+      details: "नाम: " + name + "\nमोबाइल: " + phone +
+               "\nऑर्डर: " + details,
+      status: "Pending"
+    }]);
+
+  if (error) {
+    message.textContent = "Order Error: " + error.message;
+    return;
+  }
+
+  message.textContent = "आपका Online Order सफलतापूर्वक सेव हो गया!";
   this.reset();
 });
-</script>
-  <section style="padding:20px;background:#eef4ff;margin:20px;border-radius:12px;">
-  <h2>अपना ऑर्डर स्टेटस देखें</h2>
-
-  <input id="checkPhone" type="tel"
-  placeholder="अपना मोबाइल नंबर लिखें"
-  style="padding:12px;width:90%;">
-
-  <button onclick="checkMyOrder()"
-  style="padding:12px;background:#063b83;color:white;border:0;margin-top:10px;">
-  स्टेटस देखें
-  </button>
-
-  <div id="myOrderResult" style="margin-top:15px;"></div>
-</section>
-
+  
 <script>
 function checkMyOrder() {
   const phone = document.getElementById("checkPhone").value.trim();
