@@ -494,9 +494,15 @@ if (!admin) {
 
     const customers = customersResult.data || [];
     const orders = ordersResult.data || [];
-    const invoices = JSON.parse(
-  localStorage.getItem("dsInvoices") || "[]"
-);
+   const { data: invoices, error: invoiceError } =
+  await supabaseClient
+    .from("invoices")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+if (invoiceError) {
+  alert("Invoice Load Error: " + invoiceError.message);
+}
 
 const adminInvoiceList =
   document.getElementById("adminInvoiceList");
