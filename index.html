@@ -504,14 +504,30 @@ const adminInvoiceList =
 adminInvoiceList.replaceChildren();
     document.getElementById("adminInvoiceCount").textContent =
   invoices.length;
-
 invoices.slice().reverse().forEach(invoice => {
-  const item = document.createElement("p");
-  item.textContent =
+  const item = document.createElement("div");
+
+  const info = document.createElement("p");
+  info.textContent =
     invoice.invoice_number + " | " +
     invoice.customer_name + " | ₹" +
     Number(invoice.amount).toFixed(2);
 
+  const deleteButton = document.createElement("button");
+  deleteButton.textContent = "Delete";
+  deleteButton.onclick = function() {
+    if (!confirm("क्या आप यह बिल हटाना चाहते हैं?")) return;
+
+    const updatedInvoices = JSON.parse(
+      localStorage.getItem("dsInvoices") || "[]"
+    ).filter(saved => saved.invoice_number !== invoice.invoice_number);
+
+    localStorage.setItem("dsInvoices", JSON.stringify(updatedInvoices));
+    updateAdminPanel();
+    showSavedInvoices();
+  };
+
+  item.append(info, deleteButton);
   adminInvoiceList.appendChild(item);
 });
     const requests = supportResult.data || [];
