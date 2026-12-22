@@ -1075,79 +1075,146 @@ async function dsConvertCurrency() {
   }
 }
 </script>
+ 
+
+  
   <section id="dsCallingCodes" style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
-  <h2>🌍 International Calling Codes</h2>
-  <label>अपना देश चुनें / Select Country</label>
-  <select id="dsCountryCode" style="display:block;width:100%;padding:12px;margin:12px 0;">
-    <option value="">देशों की सूची लोड हो रही है...</option>
+  <h2>🌍 All Countries Calling Codes</h2>
+  <p>देश खोजें और उसका International Calling Code देखें।</p>
+  <input id="dsCountrySearch" placeholder="Search country..." style="width:95%;padding:12px;margin:10px 0;">
+  <select id="dsCountryCode" style="width:100%;padding:12px;">
+    <option value="">Select Country</option>
   </select>
-  <p id="dsCallingResult">Country code यहाँ दिखाई देगा।</p>
-  <button type="button" id="dsCopyCode" style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
-    Copy Calling Code
-  </button>
+  <h3 id="dsCallingResult">Select a country</h3>
+  <button type="button" id="dsCopyCode" style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">Copy Calling Code</button>
   <p id="dsCallingMessage"></p>
 </section>
 
 <script>
-(async function () {
+(function () {
+  const countries = [
+    ["Afghanistan","+93"],["Albania","+355"],["Algeria","+213"],
+    ["American Samoa","+1-684"],["Andorra","+376"],["Angola","+244"],
+    ["Anguilla","+1-264"],["Antigua and Barbuda","+1-268"],
+    ["Argentina","+54"],["Armenia","+374"],["Aruba","+297"],
+    ["Australia","+61"],["Austria","+43"],["Azerbaijan","+994"],
+    ["Bahamas","+1-242"],["Bahrain","+973"],["Bangladesh","+880"],
+    ["Barbados","+1-246"],["Belarus","+375"],["Belgium","+32"],
+    ["Belize","+501"],["Benin","+229"],["Bermuda","+1-441"],
+    ["Bhutan","+975"],["Bolivia","+591"],["Bosnia and Herzegovina","+387"],
+    ["Botswana","+267"],["Brazil","+55"],["British Virgin Islands","+1-284"],
+    ["Brunei","+673"],["Bulgaria","+359"],["Burkina Faso","+226"],
+    ["Burundi","+257"],["Cambodia","+855"],["Cameroon","+237"],
+    ["Canada","+1"],["Cape Verde","+238"],["Cayman Islands","+1-345"],
+    ["Central African Republic","+236"],["Chad","+235"],["Chile","+56"],
+    ["China","+86"],["Colombia","+57"],["Comoros","+269"],
+    ["Congo","+242"],["Costa Rica","+506"],["Croatia","+385"],
+    ["Cuba","+53"],["Curacao","+599"],["Cyprus","+357"],
+    ["Czechia","+420"],["Denmark","+45"],["Djibouti","+253"],
+    ["Dominica","+1-767"],["Dominican Republic","+1-809"],
+    ["Ecuador","+593"],["Egypt","+20"],["El Salvador","+503"],
+    ["Equatorial Guinea","+240"],["Eritrea","+291"],["Estonia","+372"],
+    ["Eswatini","+268"],["Ethiopia","+251"],["Fiji","+679"],
+    ["Finland","+358"],["France","+33"],["French Guiana","+594"],
+    ["French Polynesia","+689"],["Gabon","+241"],["Gambia","+220"],
+    ["Georgia","+995"],["Germany","+49"],["Ghana","+233"],
+    ["Gibraltar","+350"],["Greece","+30"],["Greenland","+299"],
+    ["Grenada","+1-473"],["Guadeloupe","+590"],["Guam","+1-671"],
+    ["Guatemala","+502"],["Guernsey","+44-1481"],["Guinea","+224"],
+    ["Guinea-Bissau","+245"],["Guyana","+592"],["Haiti","+509"],
+    ["Honduras","+504"],["Hong Kong","+852"],["Hungary","+36"],
+    ["Iceland","+354"],["India","+91"],["Indonesia","+62"],
+    ["Iran","+98"],["Iraq","+964"],["Ireland","+353"],
+    ["Isle of Man","+44-1624"],["Israel","+972"],["Italy","+39"],
+    ["Jamaica","+1-876"],["Japan","+81"],["Jersey","+44-1534"],
+    ["Jordan","+962"],["Kazakhstan","+7"],["Kenya","+254"],
+    ["Kiribati","+686"],["Kosovo","+383"],["Kuwait","+965"],
+    ["Kyrgyzstan","+996"],["Laos","+856"],["Latvia","+371"],
+    ["Lebanon","+961"],["Lesotho","+266"],["Liberia","+231"],
+    ["Libya","+218"],["Liechtenstein","+423"],["Lithuania","+370"],
+    ["Luxembourg","+352"],["Macau","+853"],["Madagascar","+261"],
+    ["Malawi","+265"],["Malaysia","+60"],["Maldives","+960"],
+    ["Mali","+223"],["Malta","+356"],["Marshall Islands","+692"],
+    ["Martinique","+596"],["Mauritania","+222"],["Mauritius","+230"],
+    ["Mayotte","+262"],["Mexico","+52"],["Micronesia","+691"],
+    ["Moldova","+373"],["Monaco","+377"],["Mongolia","+976"],
+    ["Montenegro","+382"],["Montserrat","+1-664"],["Morocco","+212"],
+    ["Mozambique","+258"],["Myanmar","+95"],["Namibia","+264"],
+    ["Nauru","+674"],["Nepal","+977"],["Netherlands","+31"],
+    ["New Caledonia","+687"],["New Zealand","+64"],["Nicaragua","+505"],
+    ["Niger","+227"],["Nigeria","+234"],["Niue","+683"],
+    ["North Korea","+850"],["North Macedonia","+389"],["Norway","+47"],
+    ["Oman","+968"],["Pakistan","+92"],["Palau","+680"],
+    ["Palestine","+970"],["Panama","+507"],["Papua New Guinea","+675"],
+    ["Paraguay","+595"],["Peru","+51"],["Philippines","+63"],
+    ["Poland","+48"],["Portugal","+351"],["Puerto Rico","+1-787"],
+    ["Qatar","+974"],["Reunion","+262"],["Romania","+40"],
+    ["Russia","+7"],["Rwanda","+250"],["Saint Helena","+290"],
+    ["Saint Kitts and Nevis","+1-869"],["Saint Lucia","+1-758"],
+    ["Saint Vincent and the Grenadines","+1-784"],
+    ["Samoa","+685"],["San Marino","+378"],
+    ["Sao Tome and Principe","+239"],["Saudi Arabia","+966"],
+    ["Senegal","+221"],["Serbia","+381"],["Seychelles","+248"],
+    ["Sierra Leone","+232"],["Singapore","+65"],["Sint Maarten","+1-721"],
+    ["Slovakia","+421"],["Slovenia","+386"],["Solomon Islands","+677"],
+    ["Somalia","+252"],["South Africa","+27"],["South Korea","+82"],
+    ["South Sudan","+211"],["Spain","+34"],["Sri Lanka","+94"],
+    ["Sudan","+249"],["Suriname","+597"],["Sweden","+46"],
+    ["Switzerland","+41"],["Syria","+963"],["Taiwan","+886"],
+    ["Tajikistan","+992"],["Tanzania","+255"],["Thailand","+66"],
+    ["Timor-Leste","+670"],["Togo","+228"],["Tokelau","+690"],
+    ["Tonga","+676"],["Trinidad and Tobago","+1-868"],
+    ["Tunisia","+216"],["Turkey","+90"],["Turkmenistan","+993"],
+    ["Turks and Caicos Islands","+1-649"],["Tuvalu","+688"],
+    ["Uganda","+256"],["Ukraine","+380"],
+    ["United Arab Emirates","+971"],["United Kingdom","+44"],
+    ["United States","+1"],["Uruguay","+598"],["Uzbekistan","+998"],
+    ["Vanuatu","+678"],["Vatican City","+39-06"],
+    ["Venezuela","+58"],["Vietnam","+84"],
+    ["Wallis and Futuna","+681"],["Yemen","+967"],
+    ["Zambia","+260"],["Zimbabwe","+263"]
+  ];
+
+  const search = document.getElementById("dsCountrySearch");
   const select = document.getElementById("dsCountryCode");
   const result = document.getElementById("dsCallingResult");
   const message = document.getElementById("dsCallingMessage");
-  const copy = document.getElementById("dsCopyCode");
 
-  let currentCode = "";
-
-  try {
-    const response = await fetch(
-      "https://restcountries.com/v3.1/all?fields=name,cca2,idd"
-    );
-    if (!response.ok) throw new Error("Network error");
-
-    const countries = await response.json();
-
-    const list = countries.map(country => {
-      const root = country.idd?.root || "";
-      const suffix = country.idd?.suffixes?.[0] || "";
-      return {
-        name: country.name?.common || country.cca2,
-        code: root + suffix
-      };
-    }).filter(country => country.code.startsWith("+"));
-
-    list.sort((a, b) => a.name.localeCompare(b.name));
-
-    select.innerHTML = '<option value="">देश चुनें / Select Country</option>';
-
-    list.forEach(country => {
-      const option = document.createElement("option");
-      option.value = country.code;
-      option.textContent = country.name + " (" + country.code + ")";
-      select.appendChild(option);
-    });
-
-    select.value = "+91";
-    select.dispatchEvent(new Event("change"));
-  } catch (error) {
-    select.innerHTML = '<option value="">सूची लोड नहीं हुई। इंटरनेट जाँचें।</option>';
+  function fillCountries(query) {
+    select.innerHTML = '<option value="">Select Country</option>';
+    countries.filter(c => c[0].toLowerCase().includes(query.toLowerCase()))
+      .forEach(c => {
+        const option = document.createElement("option");
+        option.value = c[1];
+        option.textContent = c[0] + " (" + c[1] + ")";
+        option.dataset.country = c[0];
+        select.appendChild(option);
+      });
   }
 
-  select.addEventListener("change", function () {
-    currentCode = this.value;
-    result.textContent = currentCode
-      ? "Selected Calling Code: " + currentCode
-      : "देश चुनें।";
+  fillCountries("");
+  select.value = "+91";
+  result.textContent = "India Calling Code: +91";
+
+  search.addEventListener("input", () => fillCountries(search.value));
+
+  select.addEventListener("change", () => {
+    const option = select.options[select.selectedIndex];
+    result.textContent = option && option.value
+      ? option.dataset.country + " Calling Code: " + option.value
+      : "Select a country";
   });
 
-  copy.addEventListener("click", async function () {
-    if (!currentCode) {
+  document.getElementById("dsCopyCode").addEventListener("click", async () => {
+    if (!select.value) {
       message.textContent = "पहले देश चुनें।";
       return;
     }
     try {
-      await navigator.clipboard.writeText(currentCode);
-      message.textContent = "Calling Code कॉपी हो गया!";
-    } catch (error) {
-      message.textContent = "कॉपी नहीं हुआ। कोड को चुनकर कॉपी करें: " + currentCode;
+      await navigator.clipboard.writeText(select.value);
+      message.textContent = "Calling Code copied!";
+    } catch (e) {
+      message.textContent = "Calling Code: " + select.value + " — इसे कॉपी करें।";
     }
   });
 })();
