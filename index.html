@@ -1625,8 +1625,30 @@ function printBill() {
     alert("Print खोलने की अनुमति दें।");
     return;
   }
-
-  win.document.write("<html><head><title>Invoice</title></head><body>");
+  
+  win.document.write(`
+<html>
+<head>
+<title>Digital Studio Invoice</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  padding: 30px;
+  color: #222;
+}
+h2 {
+  color: #063b83;
+  border-bottom: 2px solid #063b83;
+  padding-bottom: 10px;
+}
+p {
+  font-size: 16px;
+  margin: 12px 0;
+}
+</style>
+</head>
+<body>
+`);
   win.document.write(output.innerHTML);
   win.document.write("</body></html>");
   win.document.close();
