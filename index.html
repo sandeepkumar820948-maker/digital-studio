@@ -983,10 +983,14 @@ function saveHelpRequest() {
   const requests = JSON.parse(localStorage.getItem("digitalStudioSupport") || "[]");
 
   requests.push({
-    name, email, topic, details,
-    date: new Date().toLocaleString(),
-    status: "Pending"
-  });
+  name,
+  email,
+  phone: document.getElementById("supportPhone").value.trim(),
+  topic,
+  details,
+  date: new Date().toLocaleString(),
+  status: "Pending"
+});
 
   localStorage.setItem("digitalStudioSupport", JSON.stringify(requests));
 
