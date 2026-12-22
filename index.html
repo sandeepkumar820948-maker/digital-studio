@@ -517,7 +517,7 @@ if (!adminInvoiceList || !adminInvoiceCount) {
 
 adminInvoiceList.replaceChildren();
 adminInvoiceCount.textContent = invoiceRows.length;
-invoices.slice().reverse().forEach(invoice => {
+invoiceRows.slice().reverse().forEach(invoice => {
   const item = document.createElement("div");
 
   const info = document.createElement("p");
