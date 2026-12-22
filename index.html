@@ -1482,5 +1482,76 @@ async function dsCustomerLogout() {
 </script>
   
 </section>
+  <section id="dsInvoice" style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
+  <h2>Invoice / Bill Maker</h2>
+
+  <input id="billBusiness" placeholder="Digital Studio / व्यवसाय का नाम">
+  <input id="billCustomer" placeholder="ग्राहक का नाम">
+  <input id="billPhone" placeholder="ग्राहक का मोबाइल नंबर">
+  <input id="billService" placeholder="सेवा का नाम">
+  <input id="billAmount" type="number" min="0" placeholder="राशि (₹)">
+
+  <button onclick="makeBill()">बिल बनाएँ</button>
+  <button onclick="printBill()">PDF / Print</button>
+
+  <div id="billOutput"></div>
+</section>
+
+<script>
+function makeBill() {
+  const business = document.getElementById("billBusiness").value.trim();
+  const customer = document.getElementById("billCustomer").value.trim();
+  const phone = document.getElementById("billPhone").value.trim();
+  const service = document.getElementById("billService").value.trim();
+  const amount = Number(document.getElementById("billAmount").value);
+  const output = document.getElementById("billOutput");
+
+  if (!business || !customer || !service ||
+      document.getElementById("billAmount").value === "" ||
+      !Number.isFinite(amount) || amount < 0) {
+    output.textContent = "कृपया सभी जरूरी जानकारी सही भरें।";
+    return;
+  }
+
+  output.replaceChildren();
+
+  const heading = document.createElement("h2");
+  heading.textContent = business + " — Invoice";
+  output.appendChild(heading);
+
+  [
+    "ग्राहक: " + customer,
+    "मोबाइल: " + (phone || "—"),
+    "सेवा: " + service,
+    "कुल राशि: ₹" + amount.toFixed(2),
+    "दिनांक: " + new Date().toLocaleDateString("hi-IN")
+  ].forEach(value => {
+    const p = document.createElement("p");
+    p.textContent = value;
+    output.appendChild(p);
+  });
+}
+
+function printBill() {
+  const output = document.getElementById("billOutput");
+  if (!output.children.length) {
+    alert("पहले बिल बनाएँ।");
+    return;
+  }
+
+  const win = window.open("", "_blank");
+  if (!win) {
+    alert("Print खोलने की अनुमति दें।");
+    return;
+  }
+
+  win.document.write("<html><head><title>Invoice</title></head><body>");
+  win.document.write(output.innerHTML);
+  win.document.write("</body></html>");
+  win.document.close();
+  win.focus();
+  win.print();
+}
+</script>
 </body>
 </html>
