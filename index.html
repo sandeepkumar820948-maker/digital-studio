@@ -444,46 +444,130 @@ style="position:fixed;bottom:15px;right:15px;background:#063b83;color:white;padd
 Admin Dashboard
 </button>
   <script>
-
-    function updateAdminPanel() {
-  const customers = JSON.parse(localStorage.getItem("digitalStudioCustomers") || "[]");
-  const orders = JSON.parse(localStorage.getItem("digitalStudioOrders") || "[]");
-
-  document.getElementById("adminCustomerCount").textContent = customers.length;
-  document.getElementById("adminOrderCount").textContent = orders.length;
-
+async function updateAdminPanel() {
+  const customerList = document.getElementById("adminCustomerList");
   const orderList = document.getElementById("adminOrderList");
-  orderList.innerHTML = "";
+  const supportList = document.getElementById("dsSupportList");
 
-  orders.forEach(order => {
-    const item = document.createElement("div");
-    item.style.padding = "12px";
-    item.style.margin = "8px 0";
-    item.style.background = "white";
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
 
-    const info = document.createElement("p");
-    info.textContent = order.name + " | " + order.phone + " | " + order.service;
+    if (userError || !userData.user) {
+      alert("पहले Admin Login करें।");
+      return;
+    }
 
-    const status = document.createElement("select");
+    const { data: admin, error: adminError } =
+      await supabaseClient
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", userData.user.id)
+        .maybeSingle();
 
-    ["Pending", "Processing", "Completed"].forEach(value => {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = value;
-      status.appendChild(option);
+    if (adminError || !admin) {
+      alert("Admin Access नहीं मिला।");
+      return;
+    }
+
+    const [customersResult, ordersResult, supportResult] =
+      await Promise.all([
+        supabaseClient.from("customers")
+          .select("id,name,email,phone"),
+        supabaseClient.from("orders")
+          .select("id,service,details,status"),
+        supabaseClient.from("support_requests")
+          .select("id,topic,details,status")
+      ]);
+
+    if (customersResult.error) throw customersResult.error;
+    if (ordersResult.error) throw ordersResult.error;
+    if (supportResult.error) throw supportResult.error;
+
+    const customers = customersResult.data || [];
+    const orders = ordersResult.data || [];
+    const requests = supportResult.data || [];
+
+    document.getElementById("adminCustomerCount").textContent =
+      customers.length;
+    document.getElementById("adminOrderCount").textContent =
+      orders.length;
+    document.getElementById("dsSupportCount").textContent =
+      requests.length;
+
+    customerList.replaceChildren();
+    customers.forEach(c => {
+      const p = document.createElement("p");
+      p.textContent = (c.name || "—") + " | " +
+        (c.email || "—") + " | " + (c.phone || "—");
+      customerList.appendChild(p);
     });
 
-    status.value = order.status || "Pending";
+    orderList.replaceChildren();
+    orders.forEach(order => {
+      const item = document.createElement("div");
+      const info = document.createElement("p");
+      info.textContent = (order.service || "—") + " | " +
+        (order.details || "");
 
-    status.addEventListener("change", function() {
-      order.status = this.value;
-      localStorage.setItem("digitalStudioOrders", JSON.stringify(orders));
+      const status = document.createElement("select");
+
+      ["Pending", "Processing", "Completed"].forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        status.appendChild(option);
+      });
+
+      status.value = order.status || "Pending";
+
+      status.addEventListener("change", async function() {
+        const { error } = await supabaseClient
+          .from("orders")
+          .update({ status: this.value })
+          .eq("id", order.id);
+
+        if (error) alert("Order Status Error: " + error.message);
+      });
+
+      item.append(info, status);
+      orderList.appendChild(item);
     });
 
-    item.appendChild(info);
-    item.appendChild(status);
-    orderList.appendChild(item);
-  });
+    supportList.replaceChildren();
+    requests.forEach(request => {
+      const item = document.createElement("div");
+      const info = document.createElement("p");
+      info.textContent = (request.topic || "—") + " | " +
+        (request.details || "");
+
+      const status = document.createElement("select");
+
+      ["Pending", "Processing", "Solved"].forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        status.appendChild(option);
+      });
+
+      status.value = request.status || "Pending";
+
+      status.addEventListener("change", async function() {
+        const { error } = await supabaseClient
+          .from("support_requests")
+          .update({ status: this.value })
+          .eq("id", request.id);
+
+        if (error) alert("Support Status Error: " + error.message);
+      });
+
+      item.append(info, status);
+      supportList.appendChild(item);
+    });
+
+  } catch (error) {
+    alert("Dashboard Error: " + error.message);
+  }
 }
 document.querySelector(
   'button[onclick*="adminPanel"]'
