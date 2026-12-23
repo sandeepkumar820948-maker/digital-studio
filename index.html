@@ -499,6 +499,7 @@ console.log("Customers Result:", customersResult.data, customersResult.error);
           .select("id,topic,details,status")
       ]);
     console.log("Customer Error:", customersResult.error);
+    alert("Customer Error: " + JSON.stringify(customersResult.error));
 
     if (customersResult.error) throw customersResult.error;
     if (ordersResult.error) throw ordersResult.error;
