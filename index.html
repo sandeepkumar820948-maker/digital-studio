@@ -663,6 +663,28 @@ item.appendChild(whatsapp);
       });
 
       item.append(info, status);
+      const deleteButton = document.createElement("button");
+deleteButton.textContent = "Delete Request";
+deleteButton.type = "button";
+
+deleteButton.onclick = async function () {
+  if (!confirm("क्या आप यह Support Request हटाना चाहते हैं?")) return;
+
+  const { error } = await supabaseClient
+    .from("support_requests")
+    .delete()
+    .eq("id", request.id);
+
+  if (error) {
+    alert("Delete Error: " + error.message);
+    return;
+  }
+
+  alert("Support Request हट गई।");
+  await updateAdminPanel();
+};
+
+item.appendChild(deleteButton);
       supportList.appendChild(item);
     });
 
