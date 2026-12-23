@@ -235,6 +235,9 @@ const getData=(key)=>JSON.parse(localStorage.getItem(key)||"[]");
 const setData=(key,data)=>localStorage.setItem(key,JSON.stringify(data));
 
 function showPage(id){
+  function openAdminLogin(){
+  showPage("adminLogin");
+}
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 document.getElementById(id).classList.add("active");
 if(id==="search")searchCustomers();
