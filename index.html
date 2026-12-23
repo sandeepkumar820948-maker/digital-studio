@@ -841,14 +841,16 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
   }
 
   const { error } = await supabaseClient
-    .from("orders")
-    .insert([{
-      user_id: userData.user.id,
-      service: service,
-      details: "नाम: " + name + "\nमोबाइल: " + phone +
-               "\nऑर्डर: " + details,
-      status: "Pending"
-    }]);
+
+  .from("orders")
+.insert([{
+  user_id: userData.user.id,
+  customer_name: name,
+  phone: phone,
+  service: service,
+  details: details,
+  status: "Pending"
+}]);
 
   if (error) {
     message.textContent = "Order Error: " + error.message;
