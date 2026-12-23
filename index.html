@@ -491,6 +491,7 @@ const [customersResult, ordersResult, supportResult] =
   ]);
 
 console.log("Customers Result:", customersResult.data, customersResult.error);
+    alert("Customer Count: " + (customersResult.data?.length ?? "No Data"));
         supabaseClient.from("customers")
           .select("id,name,email,phone"),
         supabaseClient.from("orders")
