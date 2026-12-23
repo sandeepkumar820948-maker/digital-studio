@@ -482,6 +482,10 @@ if (!admin) {
 }
 
     const [customersResult, ordersResult, supportResult] =
+      const { data: adminUserData } =
+  await supabaseClient.auth.getUser();
+
+console.log("Logged-in Admin ID:", adminUserData.user?.id);
       await Promise.all([
         supabaseClient.from("customers")
           .select("id,name,email,phone"),
