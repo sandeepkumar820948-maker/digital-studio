@@ -422,6 +422,27 @@ reader.readAsText(file);
 
 appDate.value=new Date().toISOString().slice(0,10);
 </script>
+  <section id="adminLoginPage" class="page">
+  <h2>Admin Login</h2>
+
+  <input
+    type="email"
+    id="adminEmail"
+    placeholder="Admin Email"
+  >
+
+  <input
+    type="password"
+    id="adminPassword"
+    placeholder="Password"
+  >
+
+  <button onclick="dsAdminLogin()">
+    Admin Login
+  </button>
+
+  <p id="adminLoginMessage"></p>
+</section>
   <section id="adminPanel" style="display:none;padding:20px;background:#f1f5f9;">
   <h2>Digital Studio - Admin Panel</h2>
   <p>स्वागत है Admin!</p>
