@@ -235,9 +235,6 @@ const getData=(key)=>JSON.parse(localStorage.getItem(key)||"[]");
 const setData=(key,data)=>localStorage.setItem(key,JSON.stringify(data));
 
 function showPage(id){
-  function openAdminLogin(){
-  showPage("adminLogin");
-}
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 document.getElementById(id).classList.add("active");
 if(id==="search")searchCustomers();
@@ -467,7 +464,7 @@ appDate.value=new Date().toISOString().slice(0,10);
 <div id="adminOrderList">अभी कोई ऑर्डर नहीं है।</div>
     
 </section>
-  <button onclick="document.getElementById('adminPanel').style.display='block'"
+<button type="button" onclick="document.getElementById('adminLoginPage').style.display='block'"
 style="position:fixed;bottom:15px;right:15px;background:#063b83;color:white;padding:12px;border:0;border-radius:8px;z-index:9999;">
 Admin Dashboard
 </button>
