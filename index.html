@@ -581,36 +581,52 @@ customers.forEach(c => {
   deleteButton.type = "button";
 
   deleteButton.onclick = async function () {
-    if (!confirm("क्या आप यह Customer हटाना चाहते हैं?")) return;
+  if (!confirm("क्या आप यह Customer हटाना चाहते हैं?")) return;
+
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
+
+    if (userError || !userData.user) {
+      alert("Admin Login नहीं मिला।");
+      return;
+    }
+
+    const { data: admin, error: adminError } =
+      await supabaseClient
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", userData.user.id)
+        .maybeSingle();
+
+    if (adminError || !admin) {
+      alert("आपके Login को Admin Permission नहीं मिली।");
+      return;
+    }
 
     const { data, error } = await supabaseClient
-  .from("customers")
-  .delete()
-  .eq("id", c.id)
-  .select("id");
-
-if (error) {
-  alert("Customer Delete Error: " + error.message);
-  return;
-}
-
-if (!data || data.length === 0) {
-  alert("कोई Customer Delete नहीं हुआ। Admin Permission जाँचनी होगी।");
-  return;
-}
-
-alert("Customer सफलतापूर्वक Delete हुआ।");
-await updateAdminPanel();
+      .from("customers")
+      .delete()
+      .eq("id", c.id)
+      .select("id");
 
     if (error) {
       alert("Customer Delete Error: " + error.message);
       return;
     }
 
+    if (!data || data.length === 0) {
+      alert("Customer Delete नहीं हुआ। Database Permission जाँचनी होगी।");
+      return;
+    }
+
     alert("Customer सफलतापूर्वक हट गया।");
     await updateAdminPanel();
-  };
 
+  } catch (error) {
+    alert("Delete Error: " + error.message);
+  }
+};
   item.append(p, deleteButton);
   customerList.appendChild(item);
 });
