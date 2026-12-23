@@ -491,11 +491,9 @@ const [customersResult, ordersResult, supportResult] =
   ]);
 
 console.log("Customers Result:", customersResult.data, customersResult.error);
-    alert("Customer Count: " + (customersResult.data?.length ?? "No Data"));
 
     
     console.log("Customer Error:", customersResult.error);
-    alert("Customer Error: " + JSON.stringify(customersResult.error));
 
     if (customersResult.error) throw customersResult.error;
     if (ordersResult.error) throw ordersResult.error;
