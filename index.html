@@ -577,10 +577,24 @@ customers.forEach(c => {
   deleteButton.onclick = async function () {
     if (!confirm("क्या आप यह Customer हटाना चाहते हैं?")) return;
 
-    const { error } = await supabaseClient
-      .from("customers")
-      .delete()
-      .eq("id", c.id);
+    const { data, error } = await supabaseClient
+  .from("customers")
+  .delete()
+  .eq("id", c.id)
+  .select("id");
+
+if (error) {
+  alert("Customer Delete Error: " + error.message);
+  return;
+}
+
+if (!data || data.length === 0) {
+  alert("कोई Customer Delete नहीं हुआ। Admin Permission जाँचनी होगी।");
+  return;
+}
+
+alert("Customer सफलतापूर्वक Delete हुआ।");
+await updateAdminPanel();
 
     if (error) {
       alert("Customer Delete Error: " + error.message);
