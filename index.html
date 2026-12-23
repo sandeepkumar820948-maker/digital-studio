@@ -562,12 +562,38 @@ console.log("Support List Element:", !!supportList);
       requests.length;
 
     customerList.replaceChildren();
-    customers.forEach(c => {
-      const p = document.createElement("p");
-      p.textContent = (c.name || "—") + " | " +
-        (c.email || "—") + " | " + (c.phone || "—");
-      customerList.appendChild(p);
-    });
+
+customers.forEach(c => {
+  const item = document.createElement("div");
+  const p = document.createElement("p");
+
+  p.textContent = (c.name || "—") + " | " +
+    (c.email || "—") + " | " + (c.phone || "—");
+
+  const deleteButton = document.createElement("button");
+  deleteButton.textContent = "Delete Customer";
+  deleteButton.type = "button";
+
+  deleteButton.onclick = async function () {
+    if (!confirm("क्या आप यह Customer हटाना चाहते हैं?")) return;
+
+    const { error } = await supabaseClient
+      .from("customers")
+      .delete()
+      .eq("id", c.id);
+
+    if (error) {
+      alert("Customer Delete Error: " + error.message);
+      return;
+    }
+
+    alert("Customer सफलतापूर्वक हट गया।");
+    await updateAdminPanel();
+  };
+
+  item.append(p, deleteButton);
+  customerList.appendChild(item);
+});
 
     orderList.replaceChildren();
     orders.forEach(order => {
