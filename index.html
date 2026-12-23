@@ -490,18 +490,12 @@ const [customersResult, ordersResult, supportResult] =
       .select("id,topic,details,status")
   ]);
 
-console.log("Customers Result:", customersResult.data, customersResult.error);
-
-    
-    console.log("Customer Error:", customersResult.error);
-
     if (customersResult.error) throw customersResult.error;
     if (ordersResult.error) throw ordersResult.error;
     if (supportResult.error) throw supportResult.error;
 
     const customers = customersResult.data || [];
     const orders = ordersResult.data || [];
-    console.log("Customers Loaded:", customers.length);
 console.log("Orders Loaded:", orders.length);
    const { data: invoices, error: invoiceError } =
   await supabaseClient
