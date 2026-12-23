@@ -498,6 +498,7 @@ console.log("Customers Result:", customersResult.data, customersResult.error);
         supabaseClient.from("support_requests")
           .select("id,topic,details,status")
       ]);
+    console.log("Customer Error:", customersResult.error);
 
     if (customersResult.error) throw customersResult.error;
     if (ordersResult.error) throw ordersResult.error;
