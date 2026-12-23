@@ -617,6 +617,55 @@ invoiceRows.slice().reverse().forEach(invoice => {
       requests.length;
 
     customerList.replaceChildren();
+    orderList.replaceChildren();
+
+orders.forEach(order => {
+  const item = document.createElement("div");
+  item.style.padding = "12px";
+  item.style.margin = "10px 0";
+  item.style.background = "white";
+  item.style.borderRadius = "8px";
+
+  const info = document.createElement("p");
+  info.textContent =
+    "ग्राहक: " + (order.customer_name || "—") +
+    " | मोबाइल: " + (order.phone || "—") +
+    " | सेवा: " + (order.service || "—") +
+    " | विवरण: " + (order.details || "—") +
+    " | स्थिति: " + (order.status || "Pending");
+
+  const status = document.createElement("select");
+
+  ["Pending", "Processing", "Completed", "Cancelled"].forEach(value => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    if (value === order.status) option.selected = true;
+    status.appendChild(option);
+  });
+
+  const updateButton = document.createElement("button");
+  updateButton.textContent = "Update Status";
+  updateButton.type = "button";
+
+  updateButton.onclick = async function() {
+    const { error } = await supabaseClient
+      .from("orders")
+      .update({ status: status.value })
+      .eq("id", order.id);
+
+    if (error) {
+      alert("Status Update Error: " + error.message);
+      return;
+    }
+
+    alert("Order Status अपडेट हो गया।");
+    await updateAdminPanel();
+  };
+
+  item.append(info, status, updateButton);
+  orderList.appendChild(item);
+});
 
 customers.forEach(c => {
   const item = document.createElement("div");
