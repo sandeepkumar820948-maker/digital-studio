@@ -472,6 +472,42 @@ style="position:fixed;bottom:15px;right:15px;background:#063b83;color:white;padd
 Admin Dashboard
 </button>
   <script>
+    async function dsAdminLogin() {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const message = document.getElementById("adminLoginMessage");
+
+  if (!email || !password) {
+    message.textContent = "ईमेल और पासवर्ड भरें।";
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = "Login Error: " + error.message;
+    return;
+  }
+
+  const { data: admin, error: adminError } = await supabaseClient
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+
+  if (adminError || !admin) {
+    message.textContent = "इस अकाउंट को Admin अनुमति नहीं है।";
+    return;
+  }
+
+  document.getElementById("adminLoginPage").style.display = "none";
+  document.getElementById("adminPanel").style.display = "block";
+
+  await updateAdminPanel();
+}
 async function updateAdminPanel() {
   const customerList = document.getElementById("adminCustomerList");
   const orderList = document.getElementById("adminOrderList");
