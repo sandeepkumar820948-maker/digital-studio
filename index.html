@@ -620,6 +620,27 @@ item.appendChild(billButton);
       const info = document.createElement("p");
       info.textContent = (request.topic || "—") + " | " +
         (request.details || "");
+      const whatsapp = document.createElement("button");
+whatsapp.textContent = "WhatsApp Reply";
+whatsapp.type = "button";
+
+whatsapp.onclick = function () {
+  const match = request.details.match(/Phone:\s*([+\d\s()-]+)/i);
+  const phone = match ? match[1].replace(/\D/g, "") : "";
+
+  if (!phone) {
+    alert("मोबाइल नंबर नहीं मिला।");
+    return;
+  }
+
+  const message = encodeURIComponent(
+    "नमस्ते, Digital Studio Support की ओर से आपकी सहायता के लिए संपर्क कर रहे हैं।"
+  );
+
+  window.open("https://wa.me/" + phone + "?text=" + message, "_blank");
+};
+
+item.appendChild(whatsapp);
 
       const status = document.createElement("select");
 
