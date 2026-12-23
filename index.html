@@ -480,13 +480,17 @@ if (!admin) {
   alert("Admin ID नहीं मिली।");
   return;
 }
+const [customersResult, ordersResult, supportResult] =
+  await Promise.all([
+    supabaseClient.from("customers")
+      .select("id,name,email,phone"),
+    supabaseClient.from("orders")
+      .select("id,service,details,status"),
+    supabaseClient.from("support_requests")
+      .select("id,topic,details,status")
+  ]);
 
-    const [customersResult, ordersResult, supportResult] =
-      const { data: adminUserData } =
-  await supabaseClient.auth.getUser();
-
-console.log("Logged-in Admin ID:", adminUserData.user?.id);
-      await Promise.all([
+console.log("Customers Result:", customersResult.data, customersResult.error);
         supabaseClient.from("customers")
           .select("id,name,email,phone"),
         supabaseClient.from("orders")
