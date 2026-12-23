@@ -496,7 +496,6 @@ const [customersResult, ordersResult, supportResult] =
 
     const customers = customersResult.data || [];
     const orders = ordersResult.data || [];
-console.log("Orders Loaded:", orders.length);
    const { data: invoices, error: invoiceError } =
   await supabaseClient
     .from("invoices")
@@ -549,8 +548,6 @@ invoiceRows.slice().reverse().forEach(invoice => {
   adminInvoiceList.appendChild(item);
 });
     const requests = supportResult.data || [];
-    console.log("Support Requests Loaded:", requests.length);
-console.log("Support List Element:", !!supportList);
 
     document.getElementById("adminCustomerCount").textContent =
       customers.length;
