@@ -464,10 +464,11 @@ appDate.value=new Date().toISOString().slice(0,10);
 <div id="adminOrderList">अभी कोई ऑर्डर नहीं है।</div>
     
 </section>
-  
-  onclick="document.getElementById('adminLoginPage').style.display='block'; document.getElementById('adminLoginPage').style.setProperty('display','block','important')" 
-style="position:fixed;bottom:15px;right:15px;background:#063b83;color:white;padding:12px;border:0;border-radius:8px;z-index:9999;">
-Admin Dashboard
+  <button
+  type="button"
+  onclick="document.getElementById('adminLoginPage').style.setProperty('display','block','important')"
+  style="position:fixed;bottom:15px;right:15px;background:#063b83;color:white;padding:12px;border:0;border-radius:8px;z-index:9999;">
+  Admin Dashboard
 </button>
   <script>
     async function dsAdminLogin() {
