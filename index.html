@@ -941,6 +941,13 @@ item.appendChild(deleteButton);
   </button>
   <div id="myOrderResult"></div>
 </section>
+  <section id="dsNotifications" style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
+  <h2>🔔 मेरी Notifications</h2>
+  <button onclick="loadNotifications()" style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
+    Notifications देखें
+  </button>
+  <div id="notificationList"></div>
+</section>
 <script>
 document.getElementById("orderForm").addEventListener("submit", async function(e) {
   e.preventDefault();
