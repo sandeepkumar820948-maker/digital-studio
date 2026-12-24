@@ -1911,6 +1911,7 @@ async function dsCustomerLogout() {
 }
   async function loadAdminCustomers() {
   const list = document.getElementById("adminCustomerList");
+  const count = document.getElementById("adminCustomerCount");
 
   list.textContent = "Customers लोड हो रहे हैं...";
 
@@ -1924,32 +1925,40 @@ async function dsCustomerLogout() {
     return;
   }
 
-  list.replaceChildren();
-
   const customers = {};
+
   (data || []).forEach(item => {
     if (!customers[item.user_id]) {
       customers[item.user_id] = item;
     }
   });
-    
-    document.getElementById("adminCustomerCount").textContent =
-  Object.keys(customers).length;
-  Object.values(customers).forEach(customer => {
+
+  const customerList = Object.values(customers);
+
+  count.textContent = customerList.length;
+  list.replaceChildren();
+
+  if (customerList.length === 0) {
+    list.textContent = "अभी कोई Customer नहीं मिला।";
+    return;
+  }
+
+  customerList.forEach(customer => {
     const card = document.createElement("div");
     card.style.padding = "12px";
     card.style.borderBottom = "1px solid #ddd";
+    card.style.whiteSpace = "pre-line";
 
     card.textContent =
-      "नाम: " + (customer.customer_name || "नहीं मिला") +
-      " | मोबाइल: " + (customer.phone || "नहीं मिला");
+      "👤 नाम: " + (customer.customer_name || "नहीं मिला") +
+      "\n📱 मोबाइल: " + (customer.phone || "नहीं मिला") +
+      "\n📅 तारीख: " +
+      (customer.created_at
+        ? new Date(customer.created_at).toLocaleDateString("hi-IN")
+        : "नहीं मिली");
 
     list.appendChild(card);
   });
-
-  if (Object.keys(customers).length === 0) {
-    list.textContent = "अभी कोई Customer नहीं मिला।";
-  }
 }
   function filterAdminCustomers() {
   const search = document
