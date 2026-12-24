@@ -451,6 +451,13 @@ style="padding:12px 20px;background:#dc2626;color:white;border:0;border-radius:8
   <h2>👥 Customer Management</h2>
   <p>सभी ग्राहकों की जानकारी</p>
   <button onclick="loadAdminCustomers()">ग्राहकों की लिस्ट देखें</button>
+      <input
+  type="text"
+  id="adminCustomerSearch"
+  placeholder="नाम या मोबाइल से ग्राहक खोजें..."
+  oninput="filterAdminCustomers()"
+  style="width:90%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:8px;"
+>
   <div id="adminCustomerList"></div>
 </div>
 
