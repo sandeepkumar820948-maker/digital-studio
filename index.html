@@ -442,7 +442,7 @@ appDate.value=new Date().toISOString().slice(0,10);
 </section>
   <section id="adminPanel" style="display:none;padding:20px;background:#f1f5f9;">
   <h2>Digital Studio - Admin Panel</h2>
-  <button type="button" onclick="dsAdminLogout()"
+  <button type="button" onclick="dsAdminLogout()">
 style="padding:12px 20px;background:#dc2626;color:white;border:0;border-radius:8px;">
   Admin Logout
 </button>
@@ -1842,12 +1842,12 @@ const supabaseClient = window.supabase.createClient(
   placeholder="अपना Password लिखें"
   style="display:block;padding:12px;margin:10px;width:90%;">
 
-  <button type="button" onclick="dsCustomerLogin()"
+  <button type="button" onclick="dsCustomerLogin()">
   style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
   Login
   </button>
 
-  <button type="button" onclick="dsCustomerLogout()"
+  <button type="button" onclick="dsCustomerLogout()">
   style="padding:12px;margin:8px;background:#555;color:white;border:0;border-radius:8px;">
   Logout
   </button>
