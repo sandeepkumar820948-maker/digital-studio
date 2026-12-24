@@ -739,7 +739,6 @@ customers.forEach(c => {
   order.status,
   order.details
 ].join(" ").toLowerCase();
-      orderCards.push(item);
       const info = document.createElement("p");
       info.textContent = (order.service || "—") + " | " +
         (order.details || "");
