@@ -1015,11 +1015,10 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
 
   searchBox.addEventListener("input", function() {
     const query = this.value.toLowerCase().trim();
-
-    orderList.querySelectorAll("p").forEach(item => {
-      item.style.display =
-        item.dataset.search.includes(query) ? "" : "none";
-    });
+orderList.querySelectorAll("div").forEach(item => {
+  const searchText = (item.dataset.search || "").toLowerCase();
+  item.style.display = searchText.includes(query) ? "" : "none";
+});
   });
 }
 function makeResume() {
