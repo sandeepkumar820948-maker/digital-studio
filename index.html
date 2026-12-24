@@ -773,6 +773,11 @@ item.appendChild(billButton);
       item.append(info, status);
       orderList.appendChild(item);
     });
+    const orderSearch = document.createElement("input");
+orderSearch.type = "text";
+orderSearch.placeholder = "नाम, मोबाइल या सेवा से ऑर्डर खोजें";
+orderSearch.style.cssText = "padding:12px;width:90%;margin:10px 0;";
+orderList.appendChild(orderSearch);
 
     supportList.replaceChildren();
     requests.forEach(request => {
