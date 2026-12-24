@@ -954,12 +954,6 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
   async function checkMyOrder() {
   const phone = document.getElementById("checkPhone").value.trim();
   const result = document.getElementById("myOrderResult");
-    const searchBox = document.createElement("input");
-searchBox.type = "text";
-searchBox.placeholder = "सेवा या Order Status खोजें";
-searchBox.style.cssText = "padding:12px;width:90%;margin:10px 0;";
-result.appendChild(searchBox);
-
 const orderResults = document.createElement("div");
 result.appendChild(orderResults);
 
@@ -995,6 +989,11 @@ result.appendChild(orderResults);
     result.textContent = "अभी कोई ऑनलाइन ऑर्डर नहीं मिला।";
     return;
   }
+  const searchBox = document.createElement("input");
+searchBox.type = "text";
+searchBox.placeholder = "सेवा या Order Status खोजें";
+searchBox.style.cssText = "padding:12px;width:90%;margin:10px 0;";
+result.appendChild(searchBox);
 
   data.forEach(order => {
     const item = document.createElement("p");
@@ -1002,6 +1001,14 @@ result.appendChild(orderResults);
       order.service + " — स्थिति: " + order.status;
     result.appendChild(item);
   });
+    searchBox.addEventListener("input", function() {
+  const query = this.value.toLowerCase().trim();
+
+  result.querySelectorAll("p").forEach(item => {
+    item.style.display =
+      item.dataset.search.includes(query) ? "" : "none";
+  });
+});
 }
 function makeResume() {
   const name = document.getElementById("resumeName").value.trim();
