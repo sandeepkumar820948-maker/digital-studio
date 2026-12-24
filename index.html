@@ -664,6 +664,22 @@ orders.forEach(order => {
   };
 
   item.append(info, status, updateButton);
+  const detailsBtn = document.createElement("button");
+detailsBtn.textContent = "पूरी जानकारी देखें";
+detailsBtn.style.cssText = "padding:8px;margin:5px;background:#063b83;color:white;border:0;border-radius:5px;";
+
+detailsBtn.onclick = function() {
+  alert(
+    "ग्राहक: " + (order.customer_name || "") +
+    "\nमोबाइल: " + (order.phone || "") +
+    "\nसेवा: " + (order.service || "") +
+    "\nजानकारी: " + (order.details || "") +
+    "\nस्थिति: " + (order.status || "") +
+    "\nतारीख: " + (order.created_at || "")
+  );
+};
+
+item.appendChild(detailsBtn);
   orderList.appendChild(item);
 });
 
