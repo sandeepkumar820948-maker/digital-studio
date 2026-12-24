@@ -1128,7 +1128,16 @@ output.style.minHeight = "200px";
     list.textContent = "Support Error: " + supportError.message;
     return;
   }
+const { data: supports, error: supportError } =
+  await supabaseClient
+    .from("support_requests")
+    .select("topic,details,status")
+    .eq("user_id", userData.user.id);
 
+if (supportError) {
+  list.textContent = "Support Error: " + supportError.message;
+  return;
+}
   list.replaceChildren();
 
   if ((!orders || orders.length === 0) &&
