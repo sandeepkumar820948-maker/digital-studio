@@ -953,6 +953,7 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
     .from("orders")
     .select("service,status,details,created_at")
     .eq("user_id", userData.user.id)
+    .eq("phone", phone)
     .order("created_at", { ascending: false });
 
   if (error) {
