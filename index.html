@@ -2045,6 +2045,8 @@ heading.textContent = business + " — Invoice " + invoiceNumber;
     "सेवा: " + service,
     "कुल राशि: ₹" + amount.toFixed(2),
     "दिनांक: " + new Date().toLocaleDateString("hi-IN")
+    card.textContent =
+  "👤 नाम: " + (customer.customer_name || "नहीं मिला") +
   ].forEach(value => {
     const p = document.createElement("p");
     p.textContent = value;
