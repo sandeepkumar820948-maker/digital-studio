@@ -1092,6 +1092,44 @@ output.style.minHeight = "200px";
     output.appendChild(p);
   });
 }
+  async function loadNotifications() {
+  const list = document.getElementById("notificationList");
+  list.textContent = "Notifications लोड हो रही हैं...";
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    list.textContent = "पहले Customer Login करें।";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("orders")
+    .select("service,status,created_at")
+    .eq("user_id", userData.user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Error: " + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!data || data.length === 0) {
+    list.textContent = "अभी कोई Notification नहीं है।";
+    return;
+  }
+
+  data.forEach(order => {
+    const item = document.createElement("p");
+    item.textContent =
+      "🔔 " + order.service +
+      " — आपका Order Status: " + order.status;
+    list.appendChild(item);
+  });
+}
 </script>
   <script>
 function printResume() {
