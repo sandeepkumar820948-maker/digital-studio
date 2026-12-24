@@ -786,6 +786,14 @@ orderSearch.placeholder = "नाम, मोबाइल या सेवा स
 orderSearch.style.cssText = "padding:12px;width:90%;margin:10px 0;";
 orderList.appendChild(orderSearch);
     const orderCards = [];
+    orderSearch.addEventListener("input", function() {
+  const query = this.value.trim().toLowerCase();
+
+  orderList.querySelectorAll("div").forEach(item => {
+    item.style.display =
+      item.dataset.search.includes(query) ? "" : "none";
+  });
+});
 
     supportList.replaceChildren();
     requests.forEach(request => {
