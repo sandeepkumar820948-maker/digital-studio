@@ -1946,6 +1946,21 @@ async function dsCustomerLogout() {
     list.textContent = "अभी कोई Customer नहीं मिला।";
   }
 }
+  function filterAdminCustomers() {
+  const search = document
+    .getElementById("adminCustomerSearch")
+    .value.toLowerCase();
+
+  const cards = document.querySelectorAll(
+    "#adminCustomerList > div"
+  );
+
+  cards.forEach(card => {
+    card.style.display = card.textContent
+      .toLowerCase()
+      .includes(search) ? "block" : "none";
+  });
+}
 async function makeBill() {
   const invoiceNumber =
   "DS-" + String(
