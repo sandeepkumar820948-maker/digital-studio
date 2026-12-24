@@ -871,6 +871,16 @@ item.appendChild(whatsapp);
           .from("support_requests")
           .update({ status: this.value })
           .eq("id", request.id);
+        const { data: supports, error: supportError } =
+  await supabaseClient
+    .from("support_requests")
+    .select("topic,details,status")
+    .eq("user_id", userData.user.id);
+        
+if (supportError) {
+  list.textContent = "Support Error: " + supportError.message;
+  return;
+}
 
         if (error) alert("Support Status Error: " + error.message);
       });
