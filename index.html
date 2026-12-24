@@ -954,6 +954,14 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
   async function checkMyOrder() {
   const phone = document.getElementById("checkPhone").value.trim();
   const result = document.getElementById("myOrderResult");
+    const searchBox = document.createElement("input");
+searchBox.type = "text";
+searchBox.placeholder = "सेवा या Order Status खोजें";
+searchBox.style.cssText = "padding:12px;width:90%;margin:10px 0;";
+result.appendChild(searchBox);
+
+const orderResults = document.createElement("div");
+result.appendChild(orderResults);
 
   if (!phone) {
     result.textContent = "कृपया मोबाइल नंबर भरें।";
