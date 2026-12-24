@@ -1104,29 +1104,52 @@ output.style.minHeight = "200px";
     return;
   }
 
-  const { data, error } = await supabaseClient
-    .from("orders")
-    .select("service,status,created_at")
-    .eq("user_id", userData.user.id)
-    .order("created_at", { ascending: false });
+  // Order Notifications
+  const { data: orders, error: orderError } =
+    await supabaseClient
+      .from("orders")
+      .select("service,status,created_at")
+      .eq("user_id", userData.user.id)
+      .order("created_at", { ascending: false });
 
-  if (error) {
-    list.textContent = "Error: " + error.message;
+  if (orderError) {
+    list.textContent = "Order Error: " + orderError.message;
+    return;
+  }
+
+  // Support Notifications
+  const { data: supports, error: supportError } =
+    await supabaseClient
+      .from("support_requests")
+      .select("topic,details,status")
+      .eq("user_id", userData.user.id);
+
+  if (supportError) {
+    list.textContent = "Support Error: " + supportError.message;
     return;
   }
 
   list.replaceChildren();
 
-  if (!data || data.length === 0) {
+  if ((!orders || orders.length === 0) &&
+      (!supports || supports.length === 0)) {
     list.textContent = "अभी कोई Notification नहीं है।";
     return;
   }
 
-  data.forEach(order => {
+  orders.forEach(order => {
     const item = document.createElement("p");
     item.textContent =
-      "🔔 " + order.service +
-      " — आपका Order Status: " + order.status;
+      "🔔 Order: " + order.service +
+      " — Status: " + order.status;
+    list.appendChild(item);
+  });
+
+  supports.forEach(request => {
+    const item = document.createElement("p");
+    item.textContent =
+      "🔔 Support: " + request.topic +
+      " — Status: " + request.status;
     list.appendChild(item);
   });
 }
