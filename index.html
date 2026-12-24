@@ -871,6 +871,23 @@ item.appendChild(deleteButton);
   </form>
   <p id="orderMessage"></p>
 </section>
+<section style="padding:20px;background:#eef4ff;border-radius:12px;margin:20px;">
+  <h2>मेरे ऑर्डर की स्थिति</h2>
+  <input
+    id="checkPhone"
+    type="tel"
+    placeholder="मोबाइल नंबर"
+    style="padding:12px;width:90%;"
+  >
+  <button
+    type="button"
+    onclick="checkMyOrder()"
+    style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;"
+  >
+    ऑर्डर ट्रैक करें
+  </button>
+  <div id="myOrderResult"></div>
+</section>
 <script>
 document.getElementById("orderForm").addEventListener("submit", async function(e) {
   e.preventDefault();
