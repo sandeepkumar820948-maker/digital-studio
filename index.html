@@ -1148,6 +1148,7 @@ if (supportError) {
   list.textContent = "Support Error: " + supportError.message;
   return;
 }
+   console.log("Support Notifications:", supports);
   list.replaceChildren();
 
   if ((!orders || orders.length === 0) &&
