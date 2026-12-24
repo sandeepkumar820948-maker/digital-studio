@@ -1899,6 +1899,46 @@ async function dsCustomerLogout() {
   alert("Admin Logout सफल!");
   location.reload();
 }
+  async function loadAdminCustomers() {
+  const list = document.getElementById("adminCustomerList");
+
+  list.textContent = "Customers लोड हो रहे हैं...";
+
+  const { data, error } = await supabaseClient
+    .from("orders")
+    .select("user_id,customer_name,phone,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Error: " + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  const customers = {};
+  (data || []).forEach(item => {
+    if (!customers[item.user_id]) {
+      customers[item.user_id] = item;
+    }
+  });
+
+  Object.values(customers).forEach(customer => {
+    const card = document.createElement("div");
+    card.style.padding = "12px";
+    card.style.borderBottom = "1px solid #ddd";
+
+    card.textContent =
+      "नाम: " + (customer.customer_name || "नहीं मिला") +
+      " | मोबाइल: " + (customer.phone || "नहीं मिला");
+
+    list.appendChild(card);
+  });
+
+  if (Object.keys(customers).length === 0) {
+    list.textContent = "अभी कोई Customer नहीं मिला।";
+  }
+}
 async function makeBill() {
   const invoiceNumber =
   "DS-" + String(
