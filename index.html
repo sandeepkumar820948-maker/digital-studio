@@ -1929,6 +1929,8 @@ async function dsCustomerLogout() {
       customers[item.user_id] = item;
     }
   });
+    document.getElementById("adminCustomerCount").textContent =
+  Object.keys(customers).length;
 
   Object.values(customers).forEach(customer => {
     const card = document.createElement("div");
