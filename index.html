@@ -786,13 +786,16 @@ orderSearch.placeholder = "नाम, मोबाइल या सेवा स
 orderSearch.style.cssText = "padding:12px;width:90%;margin:10px 0;";
 orderList.appendChild(orderSearch);
     const orderCards = [];
+    orderList.querySelectorAll("div").forEach(item => {
+  if (item.dataset.search) orderCards.push(item);
+});
     orderSearch.addEventListener("input", function() {
   const query = this.value.trim().toLowerCase();
 
-  orderList.querySelectorAll("div").forEach(item => {
-    item.style.display =
-      item.dataset.search.includes(query) ? "" : "none";
-  });
+orderCards.forEach(item => {
+  item.style.display =
+    item.dataset.search.includes(query) ? "" : "none";
+});
 });
 
     supportList.replaceChildren();
