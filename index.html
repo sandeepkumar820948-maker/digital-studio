@@ -951,11 +951,9 @@ document.getElementById("orderForm").addEventListener("submit", async function(e
 </script>
 
 <script>
-  async function checkMyOrder() {
+ async function checkMyOrder() {
   const phone = document.getElementById("checkPhone").value.trim();
   const result = document.getElementById("myOrderResult");
-const orderResults = document.createElement("div");
-result.appendChild(orderResults);
 
   if (!phone) {
     result.textContent = "कृपया मोबाइल नंबर भरें।";
@@ -985,30 +983,44 @@ result.appendChild(orderResults);
 
   result.replaceChildren();
 
-  if (!data.length) {
+  if (!data || !data.length) {
     result.textContent = "अभी कोई ऑनलाइन ऑर्डर नहीं मिला।";
     return;
   }
+
   const searchBox = document.createElement("input");
-searchBox.type = "text";
-searchBox.placeholder = "सेवा या Order Status खोजें";
-searchBox.style.cssText = "padding:12px;width:90%;margin:10px 0;";
-result.appendChild(searchBox);
+  searchBox.type = "text";
+  searchBox.placeholder = "सेवा या Order Status खोजें";
+  searchBox.style.cssText =
+    "padding:12px;width:90%;margin:10px 0;";
+  result.appendChild(searchBox);
+
+  const orderList = document.createElement("div");
+  result.appendChild(orderList);
 
   data.forEach(order => {
     const item = document.createElement("p");
+
     item.textContent =
       order.service + " — स्थिति: " + order.status;
-    result.appendChild(item);
-  });
-    searchBox.addEventListener("input", function() {
-  const query = this.value.toLowerCase().trim();
 
-  result.querySelectorAll("p").forEach(item => {
-    item.style.display =
-      item.dataset.search.includes(query) ? "" : "none";
+    item.dataset.search = (
+      (order.service || "") + " " +
+      (order.status || "") + " " +
+      (order.details || "")
+    ).toLowerCase();
+
+    orderList.appendChild(item);
   });
-});
+
+  searchBox.addEventListener("input", function() {
+    const query = this.value.toLowerCase().trim();
+
+    orderList.querySelectorAll("p").forEach(item => {
+      item.style.display =
+        item.dataset.search.includes(query) ? "" : "none";
+    });
+  });
 }
 function makeResume() {
   const name = document.getElementById("resumeName").value.trim();
