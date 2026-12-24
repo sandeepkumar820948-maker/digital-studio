@@ -732,6 +732,13 @@ customers.forEach(c => {
     orderList.replaceChildren();
     orders.forEach(order => {
       const item = document.createElement("div");
+      item.dataset.search = [
+  order.customer_name,
+  order.phone,
+  order.service,
+  order.status,
+  order.details
+].join(" ").toLowerCase();
       const info = document.createElement("p");
       info.textContent = (order.service || "—") + " | " +
         (order.details || "");
@@ -778,6 +785,7 @@ orderSearch.type = "text";
 orderSearch.placeholder = "नाम, मोबाइल या सेवा से ऑर्डर खोजें";
 orderSearch.style.cssText = "padding:12px;width:90%;margin:10px 0;";
 orderList.appendChild(orderSearch);
+    const orderCards = [];
 
     supportList.replaceChildren();
     requests.forEach(request => {
