@@ -1104,6 +1104,9 @@ output.style.minHeight = "200px";
 }
  async function loadNotifications() {
   const list = document.getElementById("notificationList");
+
+  if (!list) return;
+
   list.textContent = "Notifications लोड हो रही हैं...";
 
   const { data: userData, error: userError } =
@@ -1114,7 +1117,6 @@ output.style.minHeight = "200px";
     return;
   }
 
-  // Order Notifications
   const { data: orders, error: orderError } =
     await supabaseClient
       .from("orders")
@@ -1127,7 +1129,6 @@ output.style.minHeight = "200px";
     return;
   }
 
-  // Support Notifications
   const { data: supports, error: supportError } =
     await supabaseClient
       .from("support_requests")
@@ -1138,17 +1139,7 @@ output.style.minHeight = "200px";
     list.textContent = "Support Error: " + supportError.message;
     return;
   }
-const { data: supports, error: supportError } =
-  await supabaseClient
-    .from("support_requests")
-    .select("topic,details,status")
-    .eq("user_id", userData.user.id);
 
-if (supportError) {
-  list.textContent = "Support Error: " + supportError.message;
-  return;
-}
-   console.log("Support Notifications:", supports);
   list.replaceChildren();
 
   if ((!orders || orders.length === 0) &&
