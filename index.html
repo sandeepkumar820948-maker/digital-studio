@@ -1878,6 +1878,17 @@ async function dsCustomerLogout() {
 </section>
 
 <script>
+  async function dsAdminLogout() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Logout Error: " + error.message);
+    return;
+  }
+
+  alert("Admin Logout सफल!");
+  location.reload();
+}
 async function makeBill() {
   const invoiceNumber =
   "DS-" + String(
