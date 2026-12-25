@@ -2195,12 +2195,6 @@ if (userError || !userData.user) {
     alert("Invoice ऑनलाइन सेव हो गया!");
   }
 }
-  if (invoiceError) {
-    alert("Online Invoice Error: " + invoiceError.message);
-  } else {
-    alert("Invoice ऑनलाइन सेव हो गया!");
-  }
-}
   const heading = document.createElement("h2");
 heading.textContent = business + " — Invoice " + invoiceNumber;
   output.appendChild(heading);
