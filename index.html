@@ -3660,8 +3660,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
   }
 });
 <script>
-  async function dsCustomerSignup() {
-    alert("Function चालू हुआ");
+ async function dsCustomerSignup() {
   const name = document.getElementById("signupName").value.trim();
   const email = document.getElementById("signupEmail").value.trim();
   const password = document.getElementById("signupPassword").value;
@@ -3685,25 +3684,35 @@ supabaseClient.auth.onAuthStateChange((event) => {
     return;
   }
 
-  const { data, error } = await supabaseClient.auth.signUp({
-    email: email,
-    password: password,
-    options: {
-      data: {
-        full_name: name
-      }
+  message.textContent = "Account बनाया जा रहा है...";
+
+  try {
+    if (!supabaseClient) {
+      throw new Error("Supabase Client उपलब्ध नहीं है।");
     }
-  });
-  alert("Supabase Result: " + (error ? error.message : "Account request successful"));
 
-  if (error) {
-    message.textContent = "Sign Up Error: " + error.message;
-    return;
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          full_name: name
+        }
+      }
+    });
+
+    if (error) {
+      message.textContent = "Sign Up Error: " + error.message;
+      return;
+    }
+
+    message.textContent = data.session
+      ? "अकाउंट बन गया! अब Sign In करें।"
+      : "Request सफल हुई। Email Confirmation चेक करें।";
+
+  } catch (err) {
+    message.textContent = "Error: " + err.message;
   }
-
-  message.textContent = data.session
-    ? "अकाउंट बन गया! अब Sign In करें।"
-    : "अकाउंट बनाने की प्रक्रिया शुरू हुई। Email Confirmation चेक करें।";
 }
 </script>
 </body>
