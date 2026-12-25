@@ -437,6 +437,10 @@ appDate.value=new Date().toISOString().slice(0,10);
   <button onclick="dsAdminLogin()">
     Admin Login
   </button>
+    
+    <button type="button" onclick="dsAdminForgotPassword()">
+  Forgot Admin Password?
+</button>
 
   <p id="adminLoginMessage"></p>
 </section>
@@ -2027,7 +2031,7 @@ async function dsCustomerLogin() {
 }
 
 async function dsCustomerLogout() {
-  alert("Admin Logout चालू हुआ");
+  alert("customer Logout चालू हुआ");
   const { error } = await supabaseClient.auth.signOut();
   document.getElementById("loginMessage").textContent =
     error ? error.message : "Logout सफल हुआ!";
@@ -3527,5 +3531,98 @@ async function saveCustomerProfile() {
 </script>
 
 <!-- END DIGITAL STUDIO PAYMENT MANAGEMENT V2 -->
+  <section id="dsPasswordResetBox"
+  style="display:none;padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
+
+  <h2>नया Password सेट करें</h2>
+
+  <input id="dsNewPassword" type="password"
+    placeholder="नया Password लिखें"
+    style="display:block;padding:12px;margin:10px;width:90%;">
+
+  <input id="dsConfirmPassword" type="password"
+    placeholder="नया Password दोबारा लिखें"
+    style="display:block;padding:12px;margin:10px;width:90%;">
+
+  <button type="button" onclick="dsUpdatePassword()">
+    Password Update करें
+  </button>
+
+  <p id="dsPasswordResetMessage"></p>
+</section>
+
+<script>
+async function dsSendPasswordReset(emailId, messageId) {
+  const email = document.getElementById(emailId).value.trim();
+  const message = document.getElementById(messageId);
+
+  if (!email) {
+    message.textContent = "पहले अपना रजिस्टर्ड Email भरें।";
+    return;
+  }
+
+  const { error } =
+    await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+
+  if (error) {
+    message.textContent = "Reset Error: " + error.message;
+  } else {
+    message.textContent =
+      "Password Reset Link ईमेल पर भेज दिया गया है। Inbox और Spam देखें।";
+  }
+}
+
+function dsCustomerForgotPassword() {
+  return dsSendPasswordReset("loginEmail", "loginMessage");
+}
+
+function dsAdminForgotPassword() {
+  return dsSendPasswordReset("adminEmail", "adminLoginMessage");
+}
+
+async function dsUpdatePassword() {
+  const password = document.getElementById("dsNewPassword").value;
+  const confirmPassword = document.getElementById("dsConfirmPassword").value;
+  const message = document.getElementById("dsPasswordResetMessage");
+
+  if (password.length < 6) {
+    message.textContent = "Password कम से कम 6 अक्षर का रखें।";
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    message.textContent = "दोनों Password एक जैसे नहीं हैं।";
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.updateUser({
+    password: password
+  });
+
+  if (error) {
+    message.textContent = "Password Update Error: " + error.message;
+    return;
+  }
+
+  message.textContent =
+    "Password सफलतापूर्वक बदल गया। अब नए Password से Login कर सकते हैं।";
+
+  document.getElementById("dsNewPassword").value = "";
+  document.getElementById("dsConfirmPassword").value = "";
+}
+
+supabaseClient.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    const box = document.getElementById("dsPasswordResetBox");
+
+    if (box) {
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth" });
+    }
+  }
+});
+</script>
 </body>
 </html>
