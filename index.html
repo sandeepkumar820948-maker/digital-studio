@@ -879,89 +879,187 @@ orderList.querySelectorAll("div[data-search]").forEach(item => {
 });
 });
 
-    supportList.replaceChildren();
-    requests.forEach(request => {
-      const item = document.createElement("div");
-      const info = document.createElement("p");
-      info.textContent = (request.topic || "—") + " | " +
-        (request.details || "");
-      const whatsapp = document.createElement("button");
-whatsapp.textContent = "WhatsApp Reply";
-whatsapp.type = "button";
+  supportList.replaceChildren();
 
-whatsapp.onclick = function () {
-  const match = request.details.match(/Phone:\s*([+\d\s()-]+)/i);
-  const phone = match ? match[1].replace(/\D/g, "") : "";
+requests.forEach(request => {
+  const item = document.createElement("div");
+  item.style.border = "1px solid #ccc";
+  item.style.padding = "12px";
+  item.style.marginBottom = "12px";
+  item.style.borderRadius = "8px";
 
-  if (!phone) {
-    alert("मोबाइल नंबर नहीं मिला।");
-    return;
-  }
+  const details = request.details || "";
 
-  const message = encodeURIComponent(
-    "नमस्ते, Digital Studio Support की ओर से आपकी सहायता के लिए संपर्क कर रहे हैं।"
+  const getDetail = (label) => {
+    const match = details.match(
+      new RegExp("(?:^|\\n)" + label + ":\\s*([^\\n]*)", "i")
+    );
+    return match ? match[1].trim() : "";
+  };
+
+  const customerName = getDetail("नाम") || "नाम उपलब्ध नहीं";
+  const customerPhone = getDetail("Phone") || "नंबर उपलब्ध नहीं";
+  const customerEmail = getDetail("Email") || "Email उपलब्ध नहीं";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "ग्राहक: " + customerName;
+
+  const contact = document.createElement("p");
+  contact.textContent =
+    "मोबाइल: " + customerPhone +
+    " | Email: " + customerEmail;
+
+  const topic = document.createElement("p");
+  topic.textContent = "विषय: " + (request.topic || "—");
+
+  const status = document.createElement("select");
+
+  ["Pending", "Processing", "Solved"].forEach(value => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    status.appendChild(option);
+  });
+
+  status.value = request.status || "Pending";
+
+  status.addEventListener("change", async function () {
+    const { error } = await supabaseClient
+      .from("support_requests")
+      .update({ status: this.value })
+      .eq("id", request.id);
+
+    if (error) {
+      alert("Status Error: " + error.message);
+    }
+  });
+
+  const chatHeading = document.createElement("h4");
+  chatHeading.textContent = "Message History";
+
+  const chatBox = document.createElement("div");
+  chatBox.style.padding = "8px";
+  chatBox.style.background = "#f5f5f5";
+  chatBox.style.margin = "8px 0";
+
+  const requestMessages = supportMessages.filter(
+    msg => msg.request_id === request.id
   );
 
-  window.open("https://wa.me/" + phone + "?text=" + message, "_blank");
-};
+  if (requestMessages.length === 0) {
+    chatBox.textContent = "अभी कोई Message नहीं है।";
+  } else {
+    requestMessages.forEach(msg => {
+      const line = document.createElement("p");
 
-item.appendChild(whatsapp);
+      line.textContent =
+        (msg.sender_role === "admin" ? "Admin: " : "Customer: ") +
+        msg.message;
 
-      const status = document.createElement("select");
-
-      ["Pending", "Processing", "Solved"].forEach(value => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = value;
-        status.appendChild(option);
-      });
-
-      status.value = request.status || "Pending";
-
-      status.addEventListener("change", async function() {
-        const { error } = await supabaseClient
-          .from("support_requests")
-          .update({ status: this.value })
-          .eq("id", request.id);
-        const { data: supports, error: supportError } =
-  await supabaseClient
-    .from("support_requests")
-    .select("topic,details,status")
-    .eq("user_id", userData.user.id);
-        
-if (supportError) {
-  list.textContent = "Support Error: " + supportError.message;
-  return;
-}
-
-        if (error) alert("Support Status Error: " + error.message);
-      });
-
-      item.append(info, status);
-      const deleteButton = document.createElement("button");
-deleteButton.textContent = "Delete Request";
-deleteButton.type = "button";
-
-deleteButton.onclick = async function () {
-  if (!confirm("क्या आप यह Support Request हटाना चाहते हैं?")) return;
-
-  const { error } = await supabaseClient
-    .from("support_requests")
-    .delete()
-    .eq("id", request.id);
-
-  if (error) {
-    alert("Delete Error: " + error.message);
-    return;
+      chatBox.appendChild(line);
+    });
   }
 
-  alert("Support Request हट गई।");
-  await updateAdminPanel();
-};
+  const replyInput = document.createElement("textarea");
+  replyInput.placeholder = "ग्राहक को अपना जवाब लिखें...";
+  replyInput.style.width = "100%";
+  replyInput.rows = 3;
 
-item.appendChild(deleteButton);
-      supportList.appendChild(item);
-    });
+  const replyButton = document.createElement("button");
+  replyButton.textContent = "Send Reply";
+  replyButton.type = "button";
+
+  replyButton.onclick = async function () {
+    const replyText = replyInput.value.trim();
+
+    if (!replyText) {
+      alert("पहले Reply लिखें।");
+      return;
+    }
+
+    replyButton.disabled = true;
+
+    const { error } = await supabaseClient
+      .from("support_messages")
+      .insert([{
+        request_id: request.id,
+        sender_id: adminUserId,
+        sender_role: "admin",
+        message: replyText
+      }]);
+
+    if (error) {
+      alert("Reply Error: " + error.message);
+      replyButton.disabled = false;
+      return;
+    }
+
+    await supabaseClient
+      .from("support_requests")
+      .update({ status: "Processing" })
+      .eq("id", request.id);
+
+    alert("Reply सफलतापूर्वक भेज दिया गया!");
+    await updateAdminPanel();
+  };
+
+  const whatsapp = document.createElement("button");
+  whatsapp.textContent = "WhatsApp Reply";
+  whatsapp.type = "button";
+
+  whatsapp.onclick = function () {
+    const phone = customerPhone.replace(/\D/g, "");
+
+    if (!phone) {
+      alert("मोबाइल नंबर नहीं मिला।");
+      return;
+    }
+
+    const waText = encodeURIComponent(
+      "नमस्ते, Digital Studio Support की ओर से आपकी सहायता के लिए संपर्क कर रहे हैं।"
+    );
+
+    window.open(
+      "https://wa.me/" + phone + "?text=" + waText,
+      "_blank"
+    );
+  };
+
+  const deleteButton = document.createElement("button");
+  deleteButton.textContent = "Delete Request";
+  deleteButton.type = "button";
+
+  deleteButton.onclick = async function () {
+    if (!confirm("क्या आप यह Support Request हटाना चाहते हैं?")) return;
+
+    const { error } = await supabaseClient
+      .from("support_requests")
+      .delete()
+      .eq("id", request.id);
+
+    if (error) {
+      alert("Delete Error: " + error.message);
+      return;
+    }
+
+    await updateAdminPanel();
+  };
+
+  item.append(
+    heading,
+    contact,
+    topic,
+    status,
+    chatHeading,
+    chatBox,
+    replyInput,
+    replyButton,
+    whatsapp,
+    deleteButton
+  );
+
+  supportList.appendChild(item);
+});
 
   } catch (error) {
     alert("Dashboard Error: " + error.message);
