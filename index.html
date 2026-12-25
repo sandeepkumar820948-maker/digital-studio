@@ -628,8 +628,11 @@ invoiceRows.slice().reverse().forEach(invoice => {
 });
     const requests = supportResult.data || [];
 
-    document.getElementById("adminCustomerTotal").textContent =
-      customers.length;
+   const customerTotal = document.getElementById("adminCustomerTotal");
+
+if (customerTotal) {
+  customerTotal.textContent = customers.length;
+}
     document.getElementById("adminOrderCount").textContent =
       orders.length;
    const supportCount = document.getElementById("dsSupportCount");
