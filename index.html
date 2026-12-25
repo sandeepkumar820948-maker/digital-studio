@@ -3251,5 +3251,445 @@ async function saveCustomerProfile() {
 })();
 </script>
 <!-- END DIGITAL STUDIO PAYMENT MANAGEMENT -->
+  <!-- DIGITAL STUDIO COMPLETE PAYMENT MANAGEMENT -->
+
+<section id="dsPaymentSystem"
+style="padding:20px;margin:20px;background:#eef4ff;border-radius:14px;">
+
+  <h2>💳 Payment Management</h2>
+
+  <div id="dsCustomerPayment">
+
+    <h3>Customer Payment</h3>
+
+    <label>अपना Invoice चुनें</label>
+    <select id="dsInvoiceSelect"
+      style="width:100%;padding:12px;margin:10px 0;">
+      <option value="">Select Invoice</option>
+    </select>
+
+    <div id="dsSelectedInvoice"></div>
+
+    <button onclick="dsCreatePayment()"
+      style="padding:12px;background:#1456c0;color:white;border:0;border-radius:8px;">
+      Create UPI Payment
+    </button>
+
+    <div id="dsPaymentResult"></div>
+
+    <hr>
+
+    <h3>My Payment History</h3>
+
+    <button onclick="dsLoadMyPayments()">
+      Refresh History
+    </button>
+
+    <div id="dsMyPaymentHistory"></div>
+
+  </div>
+
+  <hr>
+
+  <div id="dsAdminPayment" style="display:none;">
+
+    <h3>Admin Payment Dashboard</h3>
+
+    <button onclick="dsLoadAdminPayments()">
+      Refresh Payments
+    </button>
+
+    <div id="dsAdminPaymentList"></div>
+
+  </div>
+
+</section>
+
+<script>
+(function () {
+
+  // अपना वास्तविक UPI ID यहाँ डालना है
+  const DS_UPI_ID = "YOUR-UPI-ID@BANK";
+  const DS_UPI_NAME = "Digital Studio";
+
+  let dsInvoices = [];
+
+  function dsSafe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    })[c]);
+  }
+
+  function dsMoney(value) {
+    return "₹" + Number(value || 0).toFixed(2);
+  }
+
+  async function dsCurrentUser() {
+    const { data, error } =
+      await supabaseClient.auth.getUser();
+
+    if (error || !data.user) return null;
+    return data.user;
+  }
+
+  // CUSTOMER INVOICES
+  window.dsLoadInvoices = async function () {
+
+    const user = await dsCurrentUser();
+
+    const select = document.getElementById("dsInvoiceSelect");
+
+    if (!user) {
+      select.innerHTML =
+        '<option value="">पहले Customer Login करें</option>';
+      return;
+    }
+
+    select.innerHTML =
+      '<option value="">Loading Invoices...</option>';
+
+    const { data, error } = await supabaseClient
+      .from("invoices")
+      .select("id,invoice_number,customer_name,phone,service,amount,created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      select.innerHTML =
+        '<option value="">Invoice Error</option>';
+      document.getElementById("dsSelectedInvoice").textContent =
+        error.message;
+      return;
+    }
+
+    dsInvoices = data || [];
+
+    select.innerHTML =
+      '<option value="">अपना Invoice चुनें</option>' +
+      dsInvoices.map(i =>
+        `<option value="${dsSafe(i.id)}">
+          ${dsSafe(i.invoice_number)} - ${dsSafe(i.service)}
+        </option>`
+      ).join("");
+
+    select.onchange = function () {
+      const invoice = dsInvoices.find(
+        i => i.id === this.value
+      );
+
+      document.getElementById("dsSelectedInvoice").innerHTML =
+        invoice ? `
+          <div style="background:white;padding:12px;margin:10px 0;border-radius:8px;">
+            <p>Invoice: ${dsSafe(invoice.invoice_number)}</p>
+            <p>Customer: ${dsSafe(invoice.customer_name)}</p>
+            <p>Service: ${dsSafe(invoice.service)}</p>
+            <h3>Amount: ${dsMoney(invoice.amount)}</h3>
+          </div>
+        ` : "";
+    };
+  };
+
+  // CREATE PAYMENT
+  window.dsCreatePayment = async function () {
+
+    const result = document.getElementById("dsPaymentResult");
+    const user = await dsCurrentUser();
+
+    if (!user) {
+      result.textContent = "पहले Customer Login करें।";
+      return;
+    }
+
+    if (DS_UPI_ID === "YOUR-UPI-ID@BANK") {
+      result.textContent =
+        "पहले अपने वास्तविक UPI ID को कोड में डालें।";
+      return;
+    }
+
+    const invoiceId =
+      document.getElementById("dsInvoiceSelect").value;
+
+    const invoice = dsInvoices.find(
+      i => i.id === invoiceId
+    );
+
+    if (!invoice) {
+      result.textContent = "पहले Invoice चुनें।";
+      return;
+    }
+
+    const amount = Number(invoice.amount);
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+      result.textContent = "Invoice Amount सही नहीं है।";
+      return;
+    }
+
+    result.textContent = "Payment Record सेव हो रहा है...";
+
+    const upiLink =
+      "upi://pay?pa=" + encodeURIComponent(DS_UPI_ID) +
+      "&pn=" + encodeURIComponent(DS_UPI_NAME) +
+      "&am=" + encodeURIComponent(amount.toFixed(2)) +
+      "&cu=INR" +
+      "&tn=" + encodeURIComponent(
+        "Invoice " + invoice.invoice_number
+      );
+
+    const { data, error } = await supabaseClient
+      .from("payments")
+      .insert([{
+        user_id: user.id,
+        invoice_id: invoice.id,
+        amount: amount,
+        payment_method: "UPI",
+        payment_status: "Pending",
+        payment_link: upiLink
+      }])
+      .select("id")
+      .single();
+
+    if (error) {
+      result.textContent =
+        "Payment Error: " + error.message;
+      return;
+    }
+
+    const qrUrl =
+      "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" +
+      encodeURIComponent(upiLink);
+
+    result.innerHTML = `
+      <div style="background:white;padding:15px;margin:15px 0;border-radius:10px;">
+        <h3>Payment Request तैयार है</h3>
+        <p>Invoice: ${dsSafe(invoice.invoice_number)}</p>
+        <p>Amount: ${dsMoney(amount)}</p>
+        <p>Payment ID: ${dsSafe(data.id)}</p>
+        <p>Status: <b>Pending</b></p>
+
+        <img src="${qrUrl}"
+          alt="UPI QR Code"
+          style="width:240px;max-width:100%;">
+
+        <p>
+          <a href="${dsSafe(upiLink)}"
+             style="display:inline-block;padding:12px;background:#087b45;color:white;border-radius:8px;text-decoration:none;">
+             Pay Using UPI App
+          </a>
+        </p>
+
+        <p>भुगतान के बाद Admin द्वारा Verification होगा।</p>
+      </div>
+    `;
+
+    dsLoadMyPayments();
+  };
+
+  // CUSTOMER PAYMENT HISTORY
+  window.dsLoadMyPayments = async function () {
+
+    const box =
+      document.getElementById("dsMyPaymentHistory");
+
+    const user = await dsCurrentUser();
+
+    if (!user) {
+      box.textContent = "पहले Customer Login करें।";
+      return;
+    }
+
+    box.textContent = "Loading...";
+
+    const { data, error } = await supabaseClient
+      .from("payments")
+      .select("id,invoice_id,amount,payment_method,payment_status,created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      box.textContent = error.message;
+      return;
+    }
+
+    if (!data.length) {
+      box.textContent = "अभी कोई Payment नहीं है।";
+      return;
+    }
+
+    box.innerHTML = data.map(p => `
+      <div style="background:white;padding:12px;margin:10px 0;border-radius:8px;">
+        <b>${dsMoney(p.amount)}</b>
+        <p>Invoice ID: ${dsSafe(p.invoice_id)}</p>
+        <p>Method: ${dsSafe(p.payment_method)}</p>
+        <p>Status: <b>${dsSafe(p.payment_status)}</b></p>
+        <small>${dsSafe(new Date(p.created_at).toLocaleString())}</small>
+      </div>
+    `).join("");
+  };
+
+  // ADMIN PAYMENT DASHBOARD
+  window.dsLoadAdminPayments = async function () {
+
+    const box =
+      document.getElementById("dsAdminPaymentList");
+
+    const user = await dsCurrentUser();
+
+    if (!user) {
+      box.textContent = "Admin Login करें।";
+      return;
+    }
+
+    const { data: admin, error: adminError } =
+      await supabaseClient
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (adminError || !admin) {
+      box.textContent = "Admin Access नहीं है।";
+      return;
+    }
+
+    box.textContent = "Loading Payments...";
+
+    const { data, error } = await supabaseClient
+      .from("payments")
+      .select(`
+        id,user_id,invoice_id,amount,
+        payment_method,payment_status,
+        transaction_id,created_at,
+        invoices(invoice_number,customer_name,service)
+      `)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      box.textContent = "Admin Error: " + error.message;
+      return;
+    }
+
+    if (!data.length) {
+      box.textContent = "अभी कोई Payment नहीं है।";
+      return;
+    }
+
+    box.innerHTML = data.map(p => `
+      <div style="background:white;padding:14px;margin:12px 0;border-radius:10px;">
+        <h3>${dsMoney(p.amount)}</h3>
+        <p>Invoice: ${dsSafe(p.invoices?.invoice_number || p.invoice_id)}</p>
+        <p>Customer: ${dsSafe(p.invoices?.customer_name || "Not Available")}</p>
+        <p>Service: ${dsSafe(p.invoices?.service || "")}</p>
+        <p>Customer ID: ${dsSafe(p.user_id)}</p>
+        <p>Status: <b>${dsSafe(p.payment_status)}</b></p>
+
+        <input id="dsTxn_${dsSafe(p.id)}"
+          value="${dsSafe(p.transaction_id || "")}"
+          placeholder="Verified Transaction ID"
+          style="width:100%;padding:10px;">
+
+        <select id="dsStatus_${dsSafe(p.id)}"
+          style="width:100%;padding:10px;margin:8px 0;">
+          <option value="Pending" ${p.payment_status === "Pending" ? "selected" : ""}>Pending</option>
+          <option value="Paid" ${p.payment_status === "Paid" ? "selected" : ""}>Paid</option>
+          <option value="Failed" ${p.payment_status === "Failed" ? "selected" : ""}>Failed</option>
+        </select>
+
+        <button onclick="dsUpdatePayment('${dsSafe(p.id)}')"
+          style="padding:10px;background:#1456c0;color:white;border:0;border-radius:6px;">
+          Save Verified Status
+        </button>
+      </div>
+    `).join("");
+  };
+
+  // ADMIN STATUS UPDATE
+  window.dsUpdatePayment = async function (id) {
+
+    const user = await dsCurrentUser();
+
+    if (!user) return;
+
+    const { data: admin } = await supabaseClient
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (!admin) {
+      alert("Admin Access नहीं है।");
+      return;
+    }
+
+    const status =
+      document.getElementById("dsStatus_" + id).value;
+
+    const transactionId =
+      document.getElementById("dsTxn_" + id).value.trim();
+
+    if (status === "Paid" && !transactionId) {
+      alert("Paid करने से पहले Verified Transaction ID दर्ज करें।");
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("payments")
+      .update({
+        payment_status: status,
+        transaction_id: transactionId || null
+      })
+      .eq("id", id);
+
+    if (error) {
+      alert("Update Error: " + error.message);
+      return;
+    }
+
+    alert("Payment Status अपडेट हो गया।");
+    dsLoadAdminPayments();
+  };
+
+  // SHOW CUSTOMER OR ADMIN SECTION
+  window.dsRefreshPaymentVisibility = async function () {
+
+    const user = await dsCurrentUser();
+
+    if (!user) {
+      document.getElementById("dsAdminPayment").style.display = "none";
+      return;
+    }
+
+    const { data: admin } = await supabaseClient
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (admin) {
+      document.getElementById("dsAdminPayment").style.display = "block";
+      dsLoadAdminPayments();
+    } else {
+      document.getElementById("dsAdminPayment").style.display = "none";
+      dsLoadInvoices();
+      dsLoadMyPayments();
+    }
+  };
+
+  window.addEventListener("load", function () {
+    dsRefreshPaymentVisibility();
+
+    supabaseClient.auth.onAuthStateChange(function () {
+      setTimeout(dsRefreshPaymentVisibility, 0);
+    });
+  });
+
+})();
+</script>
+
+<!-- END DIGITAL STUDIO PAYMENT MANAGEMENT -->
 </body>
 </html>
