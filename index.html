@@ -1602,35 +1602,52 @@ async function saveHelpRequest() {
   const { data: userData, error: userError } =
     await supabaseClient.auth.getUser();
 
-  if (userError || !userData.user) {
-    message.textContent = "पहले Customer Login करें।";
-    return;
-  }
+ if (userError || !userData.user) {
+  message.textContent = "पहले Customer Login करें।";
+  return;
+}
 
-  const { error } = await supabaseClient
-    .from("support_requests")
-    .insert([{
-      user_id: userData.user.id,
-      topic: topic,
-      details: "नाम: " + name +
-        "\nEmail: " + email +
-        "\nPhone: " + phone +
-        "\nसमस्या: " + details,
-      status: "Pending"
-    }]);
+const { data: request, error } = await supabaseClient
+  .from("support_requests")
+  .insert([{
+    user_id: userData.user.id,
+    topic: topic,
+    details: "नाम: " + name +
+      "\nEmail: " + email +
+      "\nPhone: " + phone +
+      "\nसमस्या: " + details,
+    status: "Pending"
+  }])
+  .select("id")
+  .single();
 
-  if (error) {
-    message.textContent = "Support Error: " + error.message;
-    return;
-  }
+if (error) {
+  message.textContent = "Support Error: " + error.message;
+  return;
+}
 
-  message.textContent = "आपकी Support Request ऑनलाइन सेव हो गई!";
+const { error: chatError } = await supabaseClient
+  .from("support_messages")
+  .insert([{
+    request_id: request.id,
+    sender_id: userData.user.id,
+    sender_role: "customer",
+    message: details
+  }]);
 
-  document.getElementById("helpName").value = "";
-  document.getElementById("helpEmail").value = "";
-  document.getElementById("supportPhone").value = "";
-  document.getElementById("helpTopic").value = "";
-  document.getElementById("helpDetails").value = "";
+if (chatError) {
+  message.textContent =
+    "Request सेव हुई, लेकिन Message Error: " + chatError.message;
+  return;
+}
+
+message.textContent = "आपकी Support Request और Message सेव हो गए!";
+
+document.getElementById("helpName").value = "";
+document.getElementById("helpEmail").value = "";
+document.getElementById("supportPhone").value = "";
+document.getElementById("helpTopic").value = "";
+document.getElementById("helpDetails").value = "";
 }  
 </script>
 
