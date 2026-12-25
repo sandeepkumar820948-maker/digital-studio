@@ -709,69 +709,47 @@ detailsBtn.onclick = function() {
 item.appendChild(detailsBtn);
   orderList.appendChild(item);
 });
+// Customer Management List - Unique Customers from Orders
+const uniqueCustomers = {};
 
-customers.forEach(c => {
-  const item = document.createElement("div");
-  const p = document.createElement("p");
-
-  p.textContent = (c.name || "—") + " | " +
-    (c.email || "—") + " | " + (c.phone || "—");
-
-  const deleteButton = document.createElement("button");
-  deleteButton.textContent = "Delete Customer";
-  deleteButton.type = "button";
-
-  deleteButton.onclick = async function () {
-  if (!confirm("क्या आप यह Customer हटाना चाहते हैं?")) return;
-
-  try {
-    const { data: userData, error: userError } =
-      await supabaseClient.auth.getUser();
-
-    if (userError || !userData.user) {
-      alert("Admin Login नहीं मिला।");
-      return;
-    }
-
-    const { data: admin, error: adminError } =
-      await supabaseClient
-        .from("admin_users")
-        .select("user_id")
-        .eq("user_id", userData.user.id)
-        .maybeSingle();
-
-    if (adminError || !admin) {
-      alert("आपके Login को Admin Permission नहीं मिली।");
-      return;
-    }
-
-    const { data, error } = await supabaseClient
-      .from("customers")
-      .delete()
-      .eq("id", c.id)
-      .select("id");
-
-    if (error) {
-      alert("Customer Delete Error: " + error.message);
-      return;
-    }
-
-    if (!data || data.length === 0) {
-      alert("Customer Delete नहीं हुआ। Database Permission जाँचनी होगी।");
-      return;
-    }
-
-    alert("Customer सफलतापूर्वक हट गया।");
-    await updateAdminPanel();
-
-  } catch (error) {
-    alert("Delete Error: " + error.message);
+orders.forEach(order => {
+  if (order.user_id && !uniqueCustomers[order.user_id]) {
+    uniqueCustomers[order.user_id] = order;
   }
-};
-  item.append(p, deleteButton);
-  customerList.appendChild(item);
 });
 
+const customerRecords = Object.values(uniqueCustomers);
+
+const customerCount = document.getElementById("adminCustomerCount");
+
+if (customerCount) {
+  customerCount.textContent = customerRecords.length;
+}
+
+customerList.replaceChildren();
+
+if (customerRecords.length === 0) {
+  customerList.textContent = "अभी कोई ग्राहक नहीं मिला।";
+}
+
+customerRecords.forEach(customer => {
+  const item = document.createElement("div");
+  item.style.cssText =
+    "padding:12px;margin:10px 0;background:white;border-bottom:1px solid #ddd;";
+
+  const info = document.createElement("p");
+
+  info.textContent =
+    "👤 नाम: " + (customer.customer_name || "—") +
+    "\n📱 मोबाइल: " + (customer.phone || "—") +
+    "\n📅 तारीख: " +
+    (customer.created_at
+      ? new Date(customer.created_at).toLocaleDateString("hi-IN")
+      : "—");
+
+  item.appendChild(info);
+  customerList.appendChild(item);
+});
     orderList.replaceChildren();
     orders.forEach(order => {
       const item = document.createElement("div");
