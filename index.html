@@ -846,7 +846,7 @@ orderList.appendChild(orderSearch);
     orderSearch.addEventListener("input", function() {
   const query = this.value.trim().toLowerCase();
 
-orderCards.forEach(item => {
+orderList.querySelectorAll("div[data-search]").forEach(item => {
   item.style.display =
     item.dataset.search.includes(query) ? "" : "none";
 });
