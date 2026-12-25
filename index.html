@@ -433,16 +433,24 @@ appDate.value=new Date().toISOString().slice(0,10);
     id="adminPassword"
     placeholder="Password"
   >
+<button type="button" onclick="dsAdminLogin()">
+  Admin Sign In
+</button>
 
-  <button onclick="dsAdminLogin()">
-    Admin Login
-  </button>
-    
-    <button type="button" onclick="dsAdminForgotPassword()">
+<button type="button" onclick="dsAdminForgotPassword()">
   Forgot Admin Password?
 </button>
 
-  <p id="adminLoginMessage"></p>
+<button type="button" onclick="dsAdminSignup()">
+  Admin Sign Up
+</button>
+
+<button type="button" onclick="dsAdminLogout()">
+  Admin Sign Out
+</button>
+
+<p id="adminLoginMessage"></p>
+<p id="adminSignupMessage"></p>
 </section>
   <section id="adminPanel" style="display:none;padding:20px;background:#f1f5f9;">
   <h2>Digital Studio - Admin Panel</h2>
@@ -1993,22 +2001,28 @@ const supabaseClient = window.supabase.createClient(
   placeholder="अपना Password लिखें"
   style="display:block;padding:12px;margin:10px;width:90%;">
 
-  <button type="button" onclick="dsCustomerLogin()"
+    <button type="button" onclick="dsCustomerLogin()"
   style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
-  Login
-  </button>
-    
-    <button type="button" onclick="dsCustomerForgotPassword()"
+  Sign In
+</button>
+
+<button type="button" onclick="dsCustomerForgotPassword()"
   style="padding:12px;margin:8px;background:#b45309;color:white;border:0;border-radius:8px;">
   Forgot Password?
 </button>
 
-  <button type="button" onclick="dsCustomerLogout()"
-  style="padding:12px;margin:8px;background:#555;color:white;border:0;border-radius:8px;">
-  Logout
-  </button>
+<button type="button" onclick="dsCustomerSignup()"
+  style="padding:12px;background:#087443;color:white;border:0;border-radius:8px;">
+  Sign Up
+</button>
 
-  <p id="loginMessage"></p>
+<button type="button" onclick="dsCustomerLogout()"
+  style="padding:12px;margin:8px;background:#555;color:white;border:0;border-radius:8px;">
+  Sign Out
+</button>
+
+<p id="loginMessage"></p>
+<p id="signupMessage"></p>
 </section>
 
 <script>
