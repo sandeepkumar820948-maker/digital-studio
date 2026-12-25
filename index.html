@@ -2177,17 +2177,19 @@ if (userError || !userData.user) {
 } else {
   const { error: invoiceError } = await supabaseClient
     .from("invoices")
-    .insert({
-      console.log("INVOICE USER ID:", userData.user.id);
-      user_id: userData.user.id,
-      invoice_number: invoiceNumber,
-      business_name: business,
-      customer_name: customer,
-      phone: phone,
-      service: service,
-      amount: amount
-    });
+    console.log("INVOICE USER ID:", userData.user.id);
 
+const { error: invoiceError } = await supabaseClient
+  .from("invoices")
+  .insert({
+    user_id: userData.user.id,
+    invoice_number: invoiceNumber,
+    business_name: business,
+    customer_name: customer,
+    phone: phone,
+    service: service,
+    amount: amount
+  });
   if (invoiceError) {
     alert("Online Invoice Error: " + invoiceError.message);
   } else {
