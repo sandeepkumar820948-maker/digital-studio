@@ -2175,21 +2175,26 @@ const { data: userData, error: userError } =
 if (userError || !userData.user) {
   alert("पहले Login करें।");
 } else {
+  console.log("INVOICE USER ID:", userData.user.id);
+
   const { error: invoiceError } = await supabaseClient
     .from("invoices")
-    console.log("INVOICE USER ID:", userData.user.id);
+    .insert({
+      user_id: userData.user.id,
+      invoice_number: invoiceNumber,
+      business_name: business,
+      customer_name: customer,
+      phone: phone,
+      service: service,
+      amount: amount
+    });
 
-const { error: invoiceError } = await supabaseClient
-  .from("invoices")
-  .insert({
-    user_id: userData.user.id,
-    invoice_number: invoiceNumber,
-    business_name: business,
-    customer_name: customer,
-    phone: phone,
-    service: service,
-    amount: amount
-  });
+  if (invoiceError) {
+    alert("Online Invoice Error: " + invoiceError.message);
+  } else {
+    alert("Invoice ऑनलाइन सेव हो गया!");
+  }
+}
   if (invoiceError) {
     alert("Online Invoice Error: " + invoiceError.message);
   } else {
