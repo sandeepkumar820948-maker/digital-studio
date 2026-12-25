@@ -636,6 +636,27 @@ invoiceRows.slice().reverse().forEach(invoice => {
 
 if (customerTotal) {
   customerTotal.textContent = customers.length;
+  if (customerDirectory) {
+  customerDirectory.replaceChildren();
+
+  const total = document.createElement("p");
+  total.style.fontWeight = "bold";
+  total.textContent = "कुल ग्राहक: " + customers.length;
+  customerDirectory.appendChild(total);
+
+  customers.forEach(c => {
+    const item = document.createElement("div");
+    item.style.cssText =
+      "background:#f8fafc;padding:12px;margin:8px 0;border-radius:8px;";
+
+    item.textContent =
+      (c.name || "नाम नहीं") + " | " +
+      (c.phone || "मोबाइल नहीं") + " | " +
+      (c.email || "ईमेल नहीं");
+
+    customerDirectory.appendChild(item);
+  });
+}
 }
     document.getElementById("adminOrderCount").textContent =
       orders.length;
