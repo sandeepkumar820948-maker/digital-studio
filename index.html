@@ -2567,5 +2567,449 @@ async function saveCustomerProfile() {
     saveError ? saveError.message : "Profile अपडेट हो गई!";
 }
 </script>
+  <script>
+(function () {
+  const style = document.createElement("style");
+  style.textContent = `
+    .ds-chat-panel {
+      padding:16px;
+      margin:20px;
+      background:#eef4ff;
+      border:1px solid #ccd8ed;
+      border-radius:12px;
+    }
+    .ds-chat-card {
+      background:white;
+      padding:12px;
+      margin:12px 0;
+      border:1px solid #ddd;
+      border-radius:10px;
+    }
+    .ds-chat-history {
+      background:#f5f7fb;
+      padding:12px;
+      margin:10px 0;
+      border-radius:8px;
+      max-height:280px;
+      overflow-y:auto;
+    }
+    .ds-chat-message {
+      padding:9px;
+      margin:7px 0;
+      border-radius:8px;
+      background:white;
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+    }
+    .ds-chat-panel input,
+    .ds-chat-panel textarea {
+      box-sizing:border-box;
+      width:100%;
+      padding:11px;
+      margin:7px 0;
+    }
+    .ds-chat-panel button {
+      padding:10px 14px;
+      margin:5px;
+      cursor:pointer;
+    }
+  `;
+  document.head.appendChild(style);
+
+  function makePanel(id, title) {
+    const panel = document.createElement("section");
+    panel.id = id;
+    panel.className = "ds-chat-panel";
+    panel.innerHTML = `
+      <h2>${title}</h2>
+      <p class="ds-chat-count">Unread Messages: 0</p>
+      <input class="ds-chat-search" placeholder="नाम या मोबाइल से खोजें">
+      <button type="button" class="ds-chat-refresh">Refresh Messages</button>
+      <div class="ds-chat-list">Loading...</div>
+    `;
+    return panel;
+  }
+
+  const sections = Array.from(document.querySelectorAll("section"));
+
+  const loginSection = sections.find(section => {
+    const heading = section.querySelector("h2");
+    return heading && heading.textContent.trim() === "Customer Login";
+  });
+
+  const adminSection = document.getElementById("adminSupportManagement");
+
+  if (!loginSection || !adminSection) {
+    console.error("Communication Center: Dashboard section नहीं मिला।");
+    return;
+  }
+
+  const customerPanel = makePanel(
+    "dsCustomerCommunication",
+    "💬 My Customer Communication Center"
+  );
+
+  loginSection.insertAdjacentElement("afterend", customerPanel);
+
+  const adminPanel = makePanel(
+    "dsAdminCommunication",
+    "💬 Customer Communication Center"
+  );
+
+  adminSection.insertAdjacentElement("afterend", adminPanel);
+  adminPanel.style.display = "none";
+
+  function addMessage(history, sender, message, date) {
+    const line = document.createElement("div");
+    line.className = "ds-chat-message";
+
+    const heading = document.createElement("strong");
+    heading.textContent = sender;
+
+    const body = document.createElement("p");
+    body.textContent = message;
+
+    const time = document.createElement("small");
+    time.textContent = date
+      ? new Date(date).toLocaleString("hi-IN")
+      : "";
+
+    line.append(heading, body, time);
+    history.appendChild(line);
+  }
+
+  async function currentUser() {
+    const { data, error } = await supabaseClient.auth.getUser();
+
+    if (error || !data.user) return null;
+
+    return data.user;
+  }
+
+  async function loadCustomerMessages() {
+    const list = customerPanel.querySelector(".ds-chat-list");
+    const count = customerPanel.querySelector(".ds-chat-count");
+
+    const user = await currentUser();
+
+    if (!user) {
+      list.textContent = "पहले Customer Login करें।";
+      count.textContent = "Unread Messages: 0";
+      return;
+    }
+
+    const { data: requests, error } = await supabaseClient
+      .from("support_requests")
+      .select("id,topic,details,status,created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      list.textContent = "Error: " + error.message;
+      return;
+    }
+
+    list.replaceChildren();
+
+    if (!requests || requests.length === 0) {
+      list.textContent = "अभी कोई Support Request नहीं है।";
+      return;
+    }
+
+    const ids = requests.map(r => r.id);
+
+    const { data: messages, error: messageError } =
+      await supabaseClient
+        .from("support_messages")
+        .select("id,request_id,sender_id,sender_role,message,created_at,read_by_customer")
+        .in("request_id", ids)
+        .order("created_at", { ascending: true });
+
+    if (messageError) {
+      list.textContent = "Message Error: " + messageError.message;
+      return;
+    }
+
+    const allMessages = messages || [];
+
+    const unread = allMessages.filter(
+      m => m.sender_role === "admin" && !m.read_by_customer
+    );
+
+    count.textContent = "Unread Messages: " + unread.length;
+
+    for (const msg of unread) {
+      await supabaseClient
+        .from("support_messages")
+        .update({ read_by_customer: true })
+        .eq("id", msg.id);
+    }
+
+    requests.forEach(request => {
+      const card = document.createElement("div");
+      card.className = "ds-chat-card";
+
+      const title = document.createElement("h3");
+      title.textContent = request.topic || "Support Request";
+
+      const status = document.createElement("p");
+      status.textContent = "Status: " + (request.status || "Pending");
+
+      const history = document.createElement("div");
+      history.className = "ds-chat-history";
+
+      allMessages
+        .filter(m => m.request_id === request.id)
+        .forEach(m => {
+          addMessage(
+            history,
+            m.sender_role === "admin" ? "Admin" : "You",
+            m.message,
+            m.created_at
+          );
+        });
+
+      const input = document.createElement("textarea");
+      input.placeholder = "अपना Message लिखें...";
+      input.rows = 3;
+
+      const send = document.createElement("button");
+      send.textContent = "Send Message";
+
+      send.onclick = async function () {
+        const value = input.value.trim();
+        if (!value) return alert("पहले Message लिखें।");
+
+        send.disabled = true;
+
+        const { error } = await supabaseClient
+          .from("support_messages")
+          .insert([{
+            request_id: request.id,
+            sender_id: user.id,
+            sender_role: "customer",
+            message: value
+          }]);
+
+        if (error) {
+          alert("Message Error: " + error.message);
+          send.disabled = false;
+          return;
+        }
+
+        input.value = "";
+        await loadCustomerMessages();
+      };
+
+      card.append(title, status, history, input, send);
+      list.appendChild(card);
+    });
+
+    const query = customerPanel
+      .querySelector(".ds-chat-search").value.toLowerCase().trim();
+
+    list.querySelectorAll(".ds-chat-card").forEach(card => {
+      card.style.display =
+        card.textContent.toLowerCase().includes(query) ? "" : "none";
+    });
+  }
+
+  async function loadAdminMessages() {
+    const list = adminPanel.querySelector(".ds-chat-list");
+    const count = adminPanel.querySelector(".ds-chat-count");
+
+    const user = await currentUser();
+
+    if (!user) {
+      adminPanel.style.display = "none";
+      return;
+    }
+
+    const { data: admin, error: adminError } =
+      await supabaseClient
+        .from("admin_users")
+        .select("user_id")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+    if (adminError || !admin) {
+      adminPanel.style.display = "none";
+      return;
+    }
+
+    adminPanel.style.display = "block";
+
+    const { data: requests, error } = await supabaseClient
+      .from("support_requests")
+      .select("id,user_id,topic,details,status,created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      list.textContent = "Request Error: " + error.message;
+      return;
+    }
+
+    list.replaceChildren();
+
+    if (!requests || requests.length === 0) {
+      list.textContent = "अभी कोई Customer Message नहीं है।";
+      count.textContent = "Unread Messages: 0";
+      return;
+    }
+
+    const ids = requests.map(r => r.id);
+
+    const { data: messages, error: messageError } =
+      await supabaseClient
+        .from("support_messages")
+        .select("id,request_id,sender_id,sender_role,message,created_at,read_by_admin")
+        .in("request_id", ids)
+        .order("created_at", { ascending: true });
+
+    if (messageError) {
+      list.textContent = "Message Error: " + messageError.message;
+      return;
+    }
+
+    const allMessages = messages || [];
+
+    const unread = allMessages.filter(
+      m => m.sender_role === "customer" && !m.read_by_admin
+    );
+
+    count.textContent = "Unread Messages: " + unread.length;
+
+    for (const msg of unread) {
+      await supabaseClient
+        .from("support_messages")
+        .update({ read_by_admin: true })
+        .eq("id", msg.id);
+    }
+
+    const query = adminPanel
+      .querySelector(".ds-chat-search").value.toLowerCase().trim();
+
+    requests.forEach(request => {
+      const details = request.details || "";
+
+      const card = document.createElement("div");
+      card.className = "ds-chat-card";
+
+      const heading = document.createElement("h3");
+      const nameMatch = details.match(/नाम:\s*([^\n]*)/i);
+      heading.textContent =
+        nameMatch ? nameMatch[1] : "Customer";
+
+      const phoneMatch = details.match(/Phone:\s*([^\n]*)/i);
+      const phone = phoneMatch ? phoneMatch[1].trim() : "";
+
+      const contact = document.createElement("p");
+      contact.textContent =
+        "Mobile: " + (phone || "Unavailable");
+
+      const topic = document.createElement("p");
+      topic.textContent =
+        "Topic: " + (request.topic || "—") +
+        " | Status: " + (request.status || "Pending");
+
+      const history = document.createElement("div");
+      history.className = "ds-chat-history";
+
+      allMessages
+        .filter(m => m.request_id === request.id)
+        .forEach(m => {
+          addMessage(
+            history,
+            m.sender_role === "admin" ? "Admin" : "Customer",
+            m.message,
+            m.created_at
+          );
+        });
+
+      const input = document.createElement("textarea");
+      input.placeholder = "Customer को Reply लिखें...";
+      input.rows = 3;
+
+      const send = document.createElement("button");
+      send.textContent = "Send Reply";
+
+      send.onclick = async function () {
+        const value = input.value.trim();
+
+        if (!value) return alert("पहले Reply लिखें।");
+
+        send.disabled = true;
+
+        const { error } = await supabaseClient
+          .from("support_messages")
+          .insert([{
+            request_id: request.id,
+            sender_id: user.id,
+            sender_role: "admin",
+            message: value
+          }]);
+
+        if (error) {
+          alert("Reply Error: " + error.message);
+          send.disabled = false;
+          return;
+        }
+
+        await supabaseClient
+          .from("support_requests")
+          .update({ status: "Processing" })
+          .eq("id", request.id);
+
+        await loadAdminMessages();
+      };
+
+      const searchText = (
+        heading.textContent + " " +
+        phone + " " + details + " " +
+        request.topic
+      ).toLowerCase();
+
+      card.style.display = searchText.includes(query) ? "" : "none";
+
+      card.append(
+        heading,
+        contact,
+        topic,
+        history,
+        input,
+        send
+      );
+
+      list.appendChild(card);
+    });
+  }
+
+  customerPanel.querySelector(".ds-chat-refresh")
+    .addEventListener("click", loadCustomerMessages);
+
+  adminPanel.querySelector(".ds-chat-refresh")
+    .addEventListener("click", loadAdminMessages);
+
+  customerPanel.querySelector(".ds-chat-search")
+    .addEventListener("input", loadCustomerMessages);
+
+  adminPanel.querySelector(".ds-chat-search")
+    .addEventListener("input", loadAdminMessages);
+
+  window.dsLoadCommunication = async function () {
+    await loadCustomerMessages();
+    await loadAdminMessages();
+  };
+
+  supabaseClient.auth.onAuthStateChange(() => {
+    setTimeout(window.dsLoadCommunication, 500);
+  });
+
+  window.addEventListener("load", window.dsLoadCommunication);
+
+  setInterval(window.dsLoadCommunication, 20000);
+
+})();
+</script>
 </body>
 </html>
