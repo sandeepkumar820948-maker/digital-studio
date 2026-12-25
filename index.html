@@ -2178,6 +2178,7 @@ if (userError || !userData.user) {
   const { error: invoiceError } = await supabaseClient
     .from("invoices")
     .insert({
+      console.log("INVOICE USER ID:", userData.user.id);
       user_id: userData.user.id,
       invoice_number: invoiceNumber,
       business_name: business,
