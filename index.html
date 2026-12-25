@@ -632,9 +632,12 @@ invoiceRows.slice().reverse().forEach(invoice => {
       customers.length;
     document.getElementById("adminOrderCount").textContent =
       orders.length;
-    document.getElementById("dsSupportCount").textContent =
-      requests.length;
+   const supportCount = document.getElementById("dsSupportCount");
 
+if (supportCount) {
+  supportCount.textContent = requests.length;
+}
+    
     customerList.replaceChildren();
     orderList.replaceChildren();
 
