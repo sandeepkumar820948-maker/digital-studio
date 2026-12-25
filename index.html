@@ -569,7 +569,7 @@ const [customersResult, ordersResult, supportResult] =
   .select("id,user_id,customer_name,phone,service,details,status,created_at")
   .order("created_at", { ascending: false }),
     supabaseClient.from("support_requests")
-      .select("id,topic,details,status")
+      .select("id,user_id,details,status")
   ]);
 
     if (customersResult.error) throw customersResult.error;
@@ -631,6 +631,22 @@ invoiceRows.slice().reverse().forEach(invoice => {
   adminInvoiceList.appendChild(item);
 });
     const requests = supportResult.data || [];
+    const requestIds = requests.map(request => request.id);
+
+let supportMessages = [];
+
+if (requestIds.length > 0) {
+  const { data: messagesData, error: messagesError } =
+    await supabaseClient
+      .from("support_messages")
+      .select("id,request_id,sender_id,sender_role,message,created_at")
+      .in("request_id", requestIds)
+      .order("created_at", { ascending: true });
+
+  if (messagesError) throw messagesError;
+
+  supportMessages = messagesData || [];
+}
 
    const customerTotal = document.getElementById("adminCustomerTotal");
 
