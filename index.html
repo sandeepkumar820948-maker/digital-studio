@@ -560,8 +560,8 @@ if (!admin) {
 }
 const [customersResult, ordersResult, supportResult] =
   await Promise.all([
-   supabaseClient.from("orders")
-  .select("user_id,customer_name,phone,created_at"),
+ supabaseClient.from("customers")
+  .select("id,name,email,phone"),
     supabaseClient.from("orders")
   .select("id,user_id,customer_name,phone,service,details,status,created_at")
   .order("created_at", { ascending: false }),
