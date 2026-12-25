@@ -574,6 +574,7 @@ const [customersResult, ordersResult, supportResult] =
     if (supportResult.error) throw supportResult.error;
 
     const customers = customersResult.data || [];
+    console.log("CUSTOMERS:", customersResult.data, "ERROR:", customersResult.error);
     const orders = ordersResult.data || [];
    const { data: invoices, error: invoiceError } =
   await supabaseClient
