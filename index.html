@@ -3694,6 +3694,7 @@ supabaseClient.auth.onAuthStateChange((event) => {
       }
     }
   });
+  alert("Supabase Result: " + (error ? error.message : "Account request successful"));
 
   if (error) {
     message.textContent = "Sign Up Error: " + error.message;
