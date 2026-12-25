@@ -2000,6 +2000,42 @@ const supabaseClient = window.supabase.createClient(
   <input id="loginPassword" type="password"
   placeholder="अपना Password लिखें"
   style="display:block;padding:12px;margin:10px;width:90%;">
+    <!-- Customer Sign Up Form -->
+
+<h3>नया अकाउंट बनाएँ (Sign Up)</h3>
+
+<input
+  id="signupName"
+  type="text"
+  placeholder="अपना पूरा नाम लिखें"
+  style="display:block;padding:12px;margin:10px;width:90%;">
+
+<input
+  id="signupEmail"
+  type="email"
+  placeholder="अपना Email लिखें"
+  style="display:block;padding:12px;margin:10px;width:90%;">
+
+<input
+  id="signupPassword"
+  type="password"
+  placeholder="नया Password लिखें"
+  style="display:block;padding:12px;margin:10px;width:90%;">
+
+<input
+  id="signupConfirmPassword"
+  type="password"
+  placeholder="Password दोबारा लिखें"
+  style="display:block;padding:12px;margin:10px;width:90%;">
+
+<button
+  type="button"
+  onclick="dsCustomerSignup()"
+  style="padding:12px;background:green;color:white;border:0;border-radius:8px;">
+  Sign Up / नया अकाउंट बनाएँ
+</button>
+
+<p id="signupMessage"></p>
 
     <button type="button" onclick="dsCustomerLogin()"
   style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
