@@ -3661,5 +3661,48 @@ supabaseClient.auth.onAuthStateChange((event) => {
   }
 });
 </script>
+  async function dsCustomerSignup() {
+  const name = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const confirmPassword =
+    document.getElementById("signupConfirmPassword").value;
+
+  const message = document.getElementById("signupMessage");
+
+  if (!name || !email || !password || !confirmPassword) {
+    message.textContent = "सभी जानकारी भरें।";
+    return;
+  }
+
+  if (password.length < 6) {
+    message.textContent = "Password कम से कम 6 अक्षर का रखें।";
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    message.textContent = "दोनों Password एक जैसे नहीं हैं।";
+    return;
+  }
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password,
+    options: {
+      data: {
+        full_name: name
+      }
+    }
+  });
+
+  if (error) {
+    message.textContent = "Sign Up Error: " + error.message;
+    return;
+  }
+
+  message.textContent = data.session
+    ? "अकाउंट बन गया! अब Sign In करें।"
+    : "अकाउंट बनाने की प्रक्रिया शुरू हुई। Email Confirmation चेक करें।";
+}
 </body>
 </html>
