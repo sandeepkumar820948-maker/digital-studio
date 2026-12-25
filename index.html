@@ -647,6 +647,14 @@ if (requestIds.length > 0) {
 
   supportMessages = messagesData || [];
 }
+    const { data: adminAuthData, error: adminAuthError } =
+  await supabaseClient.auth.getUser();
+
+if (adminAuthError || !adminAuthData.user) {
+  throw new Error("Admin Login की जानकारी नहीं मिली।");
+}
+
+const adminUserId = adminAuthData.user.id;
 
    const customerTotal = document.getElementById("adminCustomerTotal");
 
