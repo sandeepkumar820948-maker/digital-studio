@@ -1943,6 +1943,7 @@ async function dsCustomerLogout() {
   const customerList = Object.values(customers);
 
   count.textContent = customerList.length;
+    document.getElementById("adminCustomerCount").textContent = customerList.length;
   list.replaceChildren();
 
   if (customerList.length === 0) {
