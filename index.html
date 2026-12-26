@@ -436,13 +436,11 @@ appDate.value=new Date().toISOString().slice(0,10);
 <button type="button" onclick="dsAdminLogin()">
   Admin Sign In
 </button>
-
-<button
-  type="button"
-  onclick="dsAdminForgotPassword()"
->
+    
+<button type="button" onclick="window.dsAdminForgotPassword()">
   Forgot Admin Password?
 </button>
+    
 <p id="adminLoginMessage"></p>
 <p id="adminSignupMessage"></p>
 </section>
@@ -3664,17 +3662,11 @@ function dsCustomerForgotPassword() {
   return dsSendPasswordReset("loginEmail", "loginMessage");
 }
 
-async function dsAdminForgotPassword() {
+window.dsAdminForgotPassword = async function () {
   alert("Admin Forgot Function चल रहा है!");
-  const emailInput = document.getElementById("adminEmail");
+
+  const email = document.getElementById("adminEmail")?.value.trim();
   const message = document.getElementById("adminLoginMessage");
-
-  if (!emailInput || !message) {
-    alert("Admin Email या Message section नहीं मिला।");
-    return;
-  }
-
-  const email = emailInput.value.trim();
 
   if (!email) {
     message.textContent = "पहले Admin Email भरें।";
@@ -3684,23 +3676,20 @@ async function dsAdminForgotPassword() {
   message.textContent = "Reset Link भेजा जा रहा है...";
 
   try {
-    const { error } =
-      await supabaseClient.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin
-      });
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
 
     if (error) {
       message.textContent = "Admin Reset Error: " + error.message;
       return;
     }
 
-    message.textContent =
-      "Admin Password Reset Link ईमेल पर भेज दिया गया है।";
-
+    message.textContent = "Admin Password Reset Link ईमेल पर भेज दिया गया है।";
   } catch (error) {
     message.textContent = "Admin Error: " + error.message;
   }
-}
+};
 async function dsUpdatePassword() {
   const password = document.getElementById("dsNewPassword").value;
   const confirmPassword = document.getElementById("dsConfirmPassword").value;
