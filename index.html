@@ -2100,7 +2100,7 @@ window.dsCustomerForgotPassword = async function() {
   try {
     const { error } =
       await supabaseClient.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin
+      redirectTo: window.location.origin + window.location.pathname
       });
 
     message.textContent = error
