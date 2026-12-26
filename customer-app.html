@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0755d9"><title>Digital Studio — App Preview</title>
+<style>
+:root{--b:#0755d9;--b2:#087cf0;--ink:#14233d;--muted:#65748b;--bg:#f3f7ff;--line:#dce7fb;--white:#fff;--green:#13834a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+.app{max-width:520px;min-height:100vh;margin:auto;background:#f7f9ff;padding-bottom:82px;box-shadow:0 0 35px #183b7412}
+header{padding:17px 17px 12px;display:flex;align-items:center;justify-content:space-between;background:#fff;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:19px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#16c5f0,#0755d9);display:grid;place-items:center;color:white;font-weight:900}
+.iconbtn{border:1px solid var(--line);background:white;border-radius:13px;padding:9px 11px;color:var(--b);font-size:18px}
+main{padding:16px}.hero{border-radius:22px;padding:21px;color:white;background:linear-gradient(125deg,#063aab,#087df0 65%,#18b9ee);box-shadow:0 12px 24px #0755d92a}
+.kicker{font-size:10px;letter-spacing:1.5px;font-weight:800;color:#c6efff}.hero h1{font-size:25px;line-height:1.22;margin:9px 0}.hero p{font-size:12px;line-height:1.6;color:#e6f5ff;margin:0 0 15px}.primary{border:0;background:#fff;color:var(--b);padding:10px 15px;border-radius:12px;font-weight:800}
+.head{display:flex;justify-content:space-between;align-items:center;margin:23px 1px 12px}.head h2{font-size:18px;margin:0}.head button{border:0;background:none;color:var(--b);font-weight:750}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.tile{background:#fff;border:1px solid var(--line);border-radius:17px;padding:14px;text-align:left;min-height:126px;color:var(--ink);box-shadow:0 4px 13px #163b7410}.emoji{width:41px;height:41px;border-radius:13px;background:#eaf2ff;display:grid;place-items:center;font-size:21px;margin-bottom:10px}.tile b{font-size:13px;display:block}.tile small{display:block;color:var(--muted);font-size:10px;line-height:1.4;margin-top:5px}
+.ai{margin-top:13px;border:1px solid #c7dcff;background:#edf4ff;border-radius:17px;padding:15px;display:flex;gap:12px;align-items:center}.ai .emoji{margin:0;background:#dceaff;flex-shrink:0}.ai b{font-size:14px}.ai p{margin:4px 0 0;color:var(--muted);font-size:11px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:flex;background:#fffffff2;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:7px 3px calc(7px + env(safe-area-inset-bottom));z-index:4}
+nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:5px 0;display:grid;gap:4px;justify-items:center}nav button span{font-size:19px}nav button.active{color:var(--b);font-weight:850}
+.page{display:none}.page.active{display:block}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin:10px 0}.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.muted{color:var(--muted);font-size:12px}.tag{font-size:10px;background:#eaf2ff;color:var(--b);padding:5px 8px;border-radius:20px;font-weight:750}
+.action{border:0;background:var(--b);color:#fff;padding:11px 14px;border-radius:11px;font-weight:750;margin-top:10px}.field{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;margin:7px 0;font:inherit;background:#fff}.service-detail{display:none}.service-detail.show{display:block}
+.notice{font-size:11px;line-height:1.6;color:#5b6b83;background:#eef4ff;border-radius:13px;padding:12px;margin-top:15px}
+</style></head>
+<body><div class="app">
+<header><div class="brand"><div class="logo">D</div>Digital Studio</div><button class="iconbtn" aria-label="Notifications">♧</button></header>
+<main>
+<section id="home" class="page active">
+<div class="hero"><div class="kicker">CREATE • DESIGN • GROW</div><h1>आपका डिजिटल काम,<br>अब एक ही जगह!</h1><p>डिजाइन, डॉक्यूमेंट और बिजनेस से जुड़ी सेवाएँ एक ही प्लेटफॉर्म पर।</p><button class="primary" onclick="go('services')">सेवाएँ देखें →</button></div>
+<div class="head"><h2>आप क्या बनाना चाहते हैं?</h2><button onclick="go('services')">सभी देखें</button></div>
+<div class="grid">
+<button class="tile" onclick="openService('Poster & Banner')"><span class="emoji">🖼️</span><b>Poster & Banner</b><small>प्रचार और इवेंट डिजाइन</small></button>
+<button class="tile" onclick="openService('Resume & CV')"><span class="emoji">📄</span><b>Resume & CV</b><small>प्रोफेशनल बायोडाटा</small></button>
+<button class="tile" onclick="openService('Logo Design')"><span class="emoji">✒️</span><b>Logo Design</b><small>ब्रांड की पहचान</small></button>
+<button class="tile" onclick="openService('Social Media Post')"><span class="emoji">📣</span><b>Social Media Post</b><small>सोशल मीडिया क्रिएटिव</small></button>
+<button class="tile" onclick="openService('Business Design')"><span class="emoji">💼</span><b>Business Design</b><small>बिजनेस सामग्री</small></button>
+<button class="tile" onclick="openService('PDF & Documents')"><span class="emoji">📑</span><b>PDF & Documents</b><small>डॉक्यूमेंट सेवाएँ</small></button>
+</div>
+<div class="ai" onclick="openService('AI Studio')"><span class="emoji">✨</span><div><b>AI Studio</b><p>AI की मदद से अपने काम के आइडिया और ड्राफ्ट तैयार करें।</p></div><span>›</span></div>
+<div class="notice">यह शुरुआती ऐप इंटरफेस का Preview है। वास्तविक AI generation, login, payment processing और file delivery को मौजूदा Digital Studio backend से जोड़ना बाकी है।</div>
+</section>
+<section id="services" class="page"><div class="head"><h2>सभी सेवाएँ</h2><span class="tag">6 Categories</span></div><div class="grid">
+<button class="tile" onclick="openService('Poster & Banner')"><span class="emoji">🖼️</span><b>Poster & Banner</b><small>प्रचार, ऑफर और इवेंट</small></button>
+<button class="tile" onclick="openService('Resume & CV')"><span class="emoji">📄</span><b>Resume & CV</b><small>बायोडाटा और प्रोफाइल</small></button>
+<button class="tile" onclick="openService('Logo Design')"><span class="emoji">✒️</span><b>Logo Design</b><small>लोगो और ब्रांड पहचान</small></button>
+<button class="tile" onclick="openService('Social Media Post')"><span class="emoji">📣</span><b>Social Media Post</b><small>पोस्ट और थंबनेल</small></button>
+<button class="tile" onclick="openService('Business Design')"><span class="emoji">💼</span><b>Business Design</b><small>विजिटिंग कार्ड और प्रचार</small></button>
+<button class="tile" onclick="openService('PDF & Documents')"><span class="emoji">📑</span><b>PDF & Documents</b><small>PDF और फाइल सेवाएँ</small></button>
+</div><div id="serviceDetail" class="panel service-detail"><div class="row"><b id="serviceName">Service</b><span class="tag">Preview</span></div><p class="muted">यहाँ ग्राहक अपनी जरूरत बताएगा, जरूरी जानकारी/फोटो देगा और ऑर्डर की रिक्वेस्ट भेज सकेगा। असली ऑर्डर सबमिशन को backend से जोड़ना बाकी है।</p><input class="field" placeholder="अपना नाम / काम का शीर्षक"><textarea class="field" rows="3" placeholder="आपको कैसा डिजाइन या काम चाहिए?"></textarea><button class="action" onclick="alert('यह Demo है। असली Order सुविधा backend integration के बाद चालू होगी।')">ऑर्डर रिक्वेस्ट (Demo)</button></div>
+<div class="ai" onclick="openService('AI Studio')"><span class="emoji">✨</span><div><b>AI Studio</b><p>AI सहायता वाला अलग कार्यक्षेत्र</p></div></div></section>
+<section id="orders" class="page"><div class="head"><h2>My Orders</h2><span class="tag">Customer</span></div><div class="panel"><b>अभी कोई ऑर्डर नहीं</b><p class="muted">आपके नए और पुराने ऑर्डर यहाँ दिखाई देंगे।</p></div></section>
+<section id="payments" class="page"><div class="head"><h2>Payments</h2></div><div class="panel"><b>Payment History</b><p class="muted">भुगतान की स्थिति, रसीद और इनवॉइस यहाँ दिखाई देंगे। वास्तविक भुगतान मौजूदा payment setup से जुड़ेगा।</p></div><div class="panel"><b>Invoices</b><p class="muted">आपके बिल और रसीदें।</p></div></section>
+<section id="profile" class="page"><div class="head"><h2>My Profile</h2></div><div class="panel"><b>Customer Account</b><p class="muted">नाम, ईमेल, मोबाइल और अकाउंट सेटिंग्स।</p><button class="action" onclick="alert('Profile और login को मौजूदा authentication से जोड़ा जाएगा।')">Profile Settings (Demo)</button></div><div class="panel"><b>Help & Support</b><p class="muted">सवाल पूछें और अपने support messages देखें।</p></div></section>
+</main>
+<nav>
+<button class="active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button>
+<button data-page="services" onclick="go('services')"><span>▦</span>Services</button>
+<button data-page="orders" onclick="go('orders')"><span>▤</span>My Orders</button>
+<button data-page="payments" onclick="go('payments')"><span>₹</span>Payments</button>
+<button data-page="profile" onclick="go('profile')"><span>♙</span>Profile</button>
+</nav></div>
+<script>
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+function openService(name){go('services');document.getElementById('serviceName').textContent=name;document.getElementById('serviceDetail').classList.add('show');setTimeout(()=>document.getElementById('serviceDetail').scrollIntoView({behavior:'smooth',block:'center'}),80);}
+</script></body></html>
