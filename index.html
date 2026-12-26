@@ -3657,7 +3657,6 @@ async function dsSendPasswordReset(emailId, messageId) {
       "Password Reset Link ईमेल पर भेज दिया गया है। Inbox और Spam देखें।";
   }
 }
-
 function dsCustomerForgotPassword() {
   return dsSendPasswordReset("loginEmail", "loginMessage");
 }
@@ -3665,7 +3664,7 @@ function dsCustomerForgotPassword() {
 window.dsAdminForgotPassword = async function () {
   alert("Admin Forgot Function चल रहा है!");
 
-  const email = document.getElementById("adminEmail")?.value.trim();
+  const email = document.getElementById("adminEmail").value.trim();
   const message = document.getElementById("adminLoginMessage");
 
   if (!email) {
@@ -3675,20 +3674,16 @@ window.dsAdminForgotPassword = async function () {
 
   message.textContent = "Reset Link भेजा जा रहा है...";
 
-  try {
-    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin
-    });
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin
+  });
 
-    if (error) {
-      message.textContent = "Admin Reset Error: " + error.message;
-      return;
-    }
-
-    message.textContent = "Admin Password Reset Link ईमेल पर भेज दिया गया है।";
-  } catch (error) {
-    message.textContent = "Admin Error: " + error.message;
+  if (error) {
+    message.textContent = "Reset Error: " + error.message;
+    return;
   }
+
+  message.textContent = "Reset Link ईमेल पर भेज दिया गया है।";
 };
 async function dsUpdatePassword() {
   const password = document.getElementById("dsNewPassword").value;
