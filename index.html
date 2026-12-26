@@ -1985,96 +1985,144 @@ const supabaseClient = window.supabase.createClient(
 <section style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
   <h2>Customer Login</h2>
 
-  <input id="loginEmail" type="email"
-  placeholder="अपना Email लिखें"
-  style="display:block;padding:12px;margin:10px;width:90%;">
+  <input id="loginEmail" type="email" placeholder="अपना Email लिखें"
+    style="display:block;padding:12px;margin:10px;width:90%;">
 
-  <input id="loginPassword" type="password"
-  placeholder="अपना Password लिखें"
-  style="display:block;padding:12px;margin:10px;width:90%;">
-    <!-- Customer Sign Up Form -->
+  <input id="loginPassword" type="password" placeholder="अपना Password लिखें"
+    style="display:block;padding:12px;margin:10px;width:90%;">
 
-<h3>नया अकाउंट बनाएँ (Sign Up)</h3>
+  <button type="button" onclick="dsCustomerLogin()">
+    Sign In
+  </button>
 
-<input
-  id="signupName"
-  type="text"
-  placeholder="अपना पूरा नाम लिखें"
-  style="display:block;padding:12px;margin:10px;width:90%;">
+  <h3>नया Customer Account बनाएँ</h3>
 
-<input
-  id="signupEmail"
-  type="email"
-  placeholder="अपना Email लिखें"
-  style="display:block;padding:12px;margin:10px;width:90%;">
+  <input id="signupName" type="text" placeholder="पूरा नाम"
+    style="display:block;padding:12px;margin:10px;width:90%;">
 
-<input
-  id="signupPassword"
-  type="password"
-  placeholder="नया Password लिखें"
-  style="display:block;padding:12px;margin:10px;width:90%;">
+  <input id="signupEmail" type="email" placeholder="Email"
+    style="display:block;padding:12px;margin:10px;width:90%;">
 
-<input
-  id="signupConfirmPassword"
-  type="password"
-  placeholder="Password दोबारा लिखें"
-  style="display:block;padding:12px;margin:10px;width:90%;">
+  <input id="signupPassword" type="password" placeholder="नया Password"
+    style="display:block;padding:12px;margin:10px;width:90%;">
 
-<button
-  type="button"
-  onclick="dsCustomerSignup()"
-  style="padding:12px;background:green;color:white;border:0;border-radius:8px;">
-  Sign Up
-</button>
+  <input id="signupConfirmPassword" type="password" placeholder="Password दोबारा लिखें"
+    style="display:block;padding:12px;margin:10px;width:90%;">
 
-<p id="signupMessage"></p>
+  <button type="button" onclick="dsCustomerSignup()">
+    Sign Up
+  </button>
 
-    <button type="button" onclick="dsCustomerLogin()"
-  style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
-  Sign In
-</button>
+  <p id="signupMessage"></p>
 
-<button type="button" onclick="dsCustomerForgotPassword()"
-  style="padding:12px;margin:8px;background:#b45309;color:white;border:0;border-radius:8px;">
-  Forgot Password?
-</button>
+  <button type="button" onclick="dsCustomerForgotPassword()">
+    Forgot Password?
+  </button>
 
-<button type="button" onclick="dsCustomerLogout()"
-  style="padding:12px;margin:8px;background:#555;color:white;border:0;border-radius:8px;">
-  Sign Out
-</button>
+  <button type="button" onclick="dsCustomerLogout()">
+    Sign Out
+  </button>
 
-<p id="loginMessage"></p>
-<p id="signupMessage"></p>
+  <p id="loginMessage"></p>
 </section>
+
 <script>
-async function dsCustomerLogin() {
+window.dsCustomerLogin = async function() {
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
   const message = document.getElementById("loginMessage");
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+  try {
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email, password
+    });
 
-  if (error) {
-    message.textContent = "Login Error: " + error.message;
+    message.textContent = error ? error.message : "Login सफल हुआ!";
+  } catch (err) {
+    message.textContent = err.message;
+  }
+};
+
+window.dsCustomerSignup = async function() {
+  const name = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const confirm = document.getElementById("signupConfirmPassword").value;
+  const message = document.getElementById("signupMessage");
+
+  if (!name || !email || !password || !confirm) {
+    message.textContent = "सभी जानकारी भरें।";
     return;
   }
 
-  message.textContent = "Login सफल हुआ!";
-}
+  if (password.length < 6) {
+    message.textContent = "Password कम से कम 6 अक्षर का रखें।";
+    return;
+  }
 
-async function dsCustomerLogout() {
-  alert("customer Logout चालू हुआ");
-  const { error } = await supabaseClient.auth.signOut();
-  document.getElementById("loginMessage").textContent =
-    error ? error.message : "Logout सफल हुआ!";
-}
+  if (password !== confirm) {
+    message.textContent = "दोनों Password एक जैसे नहीं हैं।";
+    return;
+  }
+
+  message.textContent = "Account बनाया जा रहा है...";
+
+  try {
+    const { data, error } = await supabaseClient.auth.signUp({
+      email,
+      password,
+      options: { data: { full_name: name } }
+    });
+
+    if (error) {
+      message.textContent = "Sign Up Error: " + error.message;
+      return;
+    }
+
+    message.textContent = data.session
+      ? "अकाउंट बन गया! अब Sign In करें।"
+      : "Request सफल हुई। Email Confirmation चेक करें।";
+
+  } catch (err) {
+    message.textContent = "Error: " + err.message;
+  }
+};
+
+window.dsCustomerForgotPassword = async function() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const message = document.getElementById("loginMessage");
+
+  if (!email) {
+    message.textContent = "पहले अपना Email लिखें।";
+    return;
+  }
+
+  try {
+    const { error } =
+      await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin
+      });
+
+    message.textContent = error
+      ? "Reset Error: " + error.message
+      : "Password Reset Email भेज दिया गया।";
+
+  } catch (err) {
+    message.textContent = err.message;
+  }
+};
+
+window.dsCustomerLogout = async function() {
+  const message = document.getElementById("loginMessage");
+
+  try {
+    const { error } = await supabaseClient.auth.signOut();
+    message.textContent = error ? error.message : "Logout सफल हुआ!";
+  } catch (err) {
+    message.textContent = err.message;
+  }
+};
 </script>
-  
-</section>
   <section id="dsInvoice" style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
   <h2>Invoice / Bill Maker</h2>
 
