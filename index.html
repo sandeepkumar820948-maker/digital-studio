@@ -3662,10 +3662,42 @@ function dsCustomerForgotPassword() {
   return dsSendPasswordReset("loginEmail", "loginMessage");
 }
 
-function dsAdminForgotPassword() {
-  return dsSendPasswordReset("adminEmail", "adminLoginMessage");
-}
+async function dsAdminForgotPassword() {
+  const emailInput = document.getElementById("adminEmail");
+  const message = document.getElementById("adminLoginMessage");
 
+  if (!emailInput || !message) {
+    alert("Admin Email या Message section नहीं मिला।");
+    return;
+  }
+
+  const email = emailInput.value.trim();
+
+  if (!email) {
+    message.textContent = "पहले Admin Email भरें।";
+    return;
+  }
+
+  message.textContent = "Reset Link भेजा जा रहा है...";
+
+  try {
+    const { error } =
+      await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin
+      });
+
+    if (error) {
+      message.textContent = "Admin Reset Error: " + error.message;
+      return;
+    }
+
+    message.textContent =
+      "Admin Password Reset Link ईमेल पर भेज दिया गया है।";
+
+  } catch (error) {
+    message.textContent = "Admin Error: " + error.message;
+  }
+}
 async function dsUpdatePassword() {
   const password = document.getElementById("dsNewPassword").value;
   const confirmPassword = document.getElementById("dsConfirmPassword").value;
