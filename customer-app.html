@@ -142,6 +142,55 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
     console.log("Supabase Server Test Successful");
   }
 });
+  async function loadCustomerOrders() {
+  const list = document.getElementById("customerOrdersList");
+
+  list.textContent = "ऑर्डर लोड हो रहे हैं...";
+
+  const { data: { session } } =
+    await supabaseClient.auth.getSession();
+
+  if (!session) {
+    list.textContent = "पहले Customer Login करें।";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("orders")
+    .select("id, service, details, status, created_at")
+    .eq("user_id", session.user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Error: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "अभी कोई ऑर्डर नहीं मिला।";
+    return;
+  }
+
+  list.replaceChildren();
+
+  data.forEach(order => {
+    const item = document.createElement("div");
+    item.style.padding = "12px";
+    item.style.borderBottom = "1px solid #ddd";
+
+    const title = document.createElement("b");
+    title.textContent = order.service || "Service";
+
+    const details = document.createElement("p");
+    details.textContent = order.details || "";
+
+    const status = document.createElement("p");
+    status.textContent = "Status: " + (order.status || "Pending");
+
+    item.append(title, details, status);
+    list.appendChild(item);
+  });
+}
 </script>
   <script>
 window.customerLogin = async function() {
