@@ -248,20 +248,39 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
     list.appendChild(item);
   });
   }
-  window.submitCustomerOrder = async function() {
+ window.submitCustomerOrder = async function() {
   const msg = document.getElementById("orderSubmitMessage");
 
   const name = document.getElementById("orderCustomerName").value.trim();
   const phone = document.getElementById("orderCustomerPhone").value.trim();
   const details = document.getElementById("orderCustomerDetails").value.trim();
   const service = document.getElementById("serviceName").textContent;
+  const fileInput = document.getElementById("orderAttachment");
+  const file = fileInput.files[0];
 
   if (!name || !details) {
     msg.textContent = "नाम और काम का विवरण जरूर भरें।";
     return;
   }
 
-  msg.textContent = "ऑर्डर सबमिट हो रहा है...";
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "application/pdf"
+  ];
+
+  if (file && !allowedTypes.includes(file.type)) {
+    msg.textContent = "सिर्फ JPG, PNG, WEBP और PDF फाइल स्वीकार हैं।";
+    return;
+  }
+
+  if (file && file.size > 10 * 1024 * 1024) {
+    msg.textContent = "फाइल 10 MB से छोटी होनी चाहिए।";
+    return;
+  }
+
+  msg.textContent = "ऑर्डर जमा हो रहा है...";
 
   const { data: { session }, error: authError } =
     await supabaseClient.auth.getSession();
@@ -271,29 +290,66 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
     return;
   }
 
-  const { error } = await supabaseClient
-    .from("orders")
-    .insert({
-      user_id: session.user.id,
-      customer_name: name,
-      phone: phone || null,
-      service: service,
-      details: details,
-      status: "Pending"
-    });
+  let filePath = null;
 
-  if (error) {
+  try {
+    // पहले फाइल अपलोड होगी
+    if (file) {
+      msg.textContent = "फाइल अपलोड हो रही है...";
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+      const uniqueName = crypto.randomUUID() + "-" + safeName;
+
+      filePath = session.user.id + "/" + uniqueName;
+
+      const { error: uploadError } = await supabaseClient
+        .storage
+        .from("customer-uploads")
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (uploadError) throw uploadError;
+    }
+
+    // फिर ऑर्डर डेटाबेस में सेव होगा
+    msg.textContent = "ऑर्डर सेव हो रहा है...";
+
+    const { error: orderError } = await supabaseClient
+      .from("orders")
+      .insert({
+        user_id: session.user.id,
+        customer_name: name,
+        phone: phone || null,
+        service: service,
+        details: details,
+        status: "Pending",
+        file_path: filePath
+      });
+
+    if (orderError) throw orderError;
+
+    msg.textContent = "ऑर्डर और फाइल सफलतापूर्वक जमा हो गए!";
+
+    document.getElementById("orderCustomerName").value = "";
+    document.getElementById("orderCustomerPhone").value = "";
+    document.getElementById("orderCustomerDetails").value = "";
+    fileInput.value = "";
+
+    await loadCustomerOrders();
+
+  } catch (error) {
+    // ऑर्डर सेव न होने पर अपलोड की गई फाइल हटाने की कोशिश
+    if (filePath) {
+      await supabaseClient.storage
+        .from("customer-uploads")
+        .remove([filePath]);
+    }
+
     msg.textContent = "ऑर्डर जमा नहीं हुआ: " + error.message;
-    return;
   }
-
-  msg.textContent = "ऑर्डर सफलतापूर्वक जमा हो गया!";
-
-  document.getElementById("orderCustomerName").value = "";
-  document.getElementById("orderCustomerPhone").value = "";
-  document.getElementById("orderCustomerDetails").value = "";
-
-  await loadCustomerOrders();
 };
   async function loadCustomerPayments() {
   const list = document.getElementById("customerPaymentsList");
