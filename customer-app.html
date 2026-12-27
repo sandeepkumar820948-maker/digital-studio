@@ -75,5 +75,12 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("Digital Studio Supabase Connected");
+supabaseClient.auth.getSession().then(({ data, error }) => {
+  if (error) {
+    console.error("Supabase Error:", error.message);
+  } else {
+    console.log("Supabase Server Test Successful");
+  }
+});
 </script>
 </body></html>
