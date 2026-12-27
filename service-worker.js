@@ -1,4 +1,4 @@
-const CACHE_NAME = "digital-studio-v3";
+const CACHE_NAME = "digital-studio-v4";
 
 const FILES_TO_CACHE = [
   "./",
@@ -12,8 +12,8 @@ self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then(cache => cache.addAll(FILES_TO_CACHE))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
@@ -24,17 +24,31 @@ self.addEventListener("activate", event => {
           .filter(key => key !== CACHE_NAME)
           .map(key => caches.delete(key))
       )
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
-  if (event.request.method !== "GET") return;
+  const request = event.request;
+
+  if (request.method !== "GET") return;
+  if (request.headers.has("Authorization")) return;
+
+  const url = new URL(request.url);
+
+  // दूसरे डोमेन और Supabase/API requests को Cache न करें
+  if (url.origin !== self.location.origin) return;
+
+  const allowedFiles = FILES_TO_CACHE.map(
+    file => new URL(file, self.registration.scope).href
+  );
+
+  // केवल चुनी हुई Static Files Cache से उपलब्ध होंगी
+  if (!allowedFiles.includes(url.href)) return;
 
   event.respondWith(
-    caches.match(event.request).then(cached => {
-      return cached || fetch(event.request);
+    caches.match(request).then(cached => {
+      return cached || fetch(request);
     })
   );
 });
