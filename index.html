@@ -538,11 +538,12 @@ style="padding:12px 20px;background:#dc2626;color:white;border:0;border-radius:8
 
   await updateAdminPanel();
 }
+JavaScript
+
 async function updateAdminPanel() {
   const customerList = document.getElementById("adminCustomerList");
   const customerDirectory = document.getElementById("adminCustomerDirectory");
   const orderList = document.getElementById("adminOrderList");
-  const invoiceList = document.getElementById("savedInvoiceList");
   const supportList = document.getElementById("dsSupportList");
 
   try {
@@ -561,627 +562,540 @@ async function updateAdminPanel() {
         .eq("user_id", userData.user.id)
         .maybeSingle();
 
-    
-    if (adminError) {
-  alert("Admin Check Error: " + adminError.message);
-  return;
-}
+    if (adminError) throw adminError;
+    if (!admin) {
+      alert("Admin ID नहीं मिली।");
+      return;
+    }
 
-if (!admin) {
-  alert("Admin ID नहीं मिली।");
-  return;
-}
-const [customersResult, ordersResult, supportResult] =
-  await Promise.all([
- supabaseClient.from("customers")
-  .select("id,name,email,phone"),
-    supabaseClient.from("orders")
-  .select("id,user_id,customer_name,phone,service,details,status,created_at,file_path")
-  .order("created_at", { ascending: false }),
-    supabaseClient.from("support_requests")
-      .select("id,user_id,details,status")
-  ]);
+    const adminUserId = userData.user.id;
+
+    // Load Customers, Orders and Support Requests
+    const [customersResult, ordersResult, supportResult] =
+      await Promise.all([
+        supabaseClient.from("customers")
+          .select("id,name,email,phone"),
+
+        supabaseClient.from("orders")
+          .select("id,user_id,customer_name,phone,service,details,status,created_at,file_path")
+          .order("created_at", { ascending: false }),
+
+        supabaseClient.from("support_requests")
+          .select("id,user_id,details,status,topic")
+      ]);
 
     if (customersResult.error) throw customersResult.error;
     if (ordersResult.error) throw ordersResult.error;
     if (supportResult.error) throw supportResult.error;
 
     const customers = customersResult.data || [];
-    console.log("CUSTOMERS:", customersResult.data, "ERROR:", customersResult.error);
     const orders = ordersResult.data || [];
-   const { data: invoices, error: invoiceError } =
-  await supabaseClient
-    .from("invoices")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-if (invoiceError) {
-  alert("Invoice Load Error: " + invoiceError.message);
-}
-const invoiceRows = invoices || [];
-
-const adminInvoiceList = document.getElementById("adminInvoiceList");
-const adminInvoiceCount = document.getElementById("adminInvoiceCount");
-
-if (!adminInvoiceList || !adminInvoiceCount) {
-  throw new Error("Invoice section HTML नहीं मिला।");
-}
-
-adminInvoiceList.replaceChildren();
-adminInvoiceCount.textContent = invoiceRows.length;
-invoiceRows.slice().reverse().forEach(invoice => {
-  const item = document.createElement("div");
-
-  const info = document.createElement("p");
-  info.textContent =
-    invoice.invoice_number + " | " +
-    invoice.customer_name + " | ₹" +
-    Number(invoice.amount).toFixed(2);
-
-  const deleteButton = document.createElement("button");
-  deleteButton.textContent = "Delete";
-  deleteButton.onclick = async function() {
-  if (!confirm("क्या आप यह बिल हटाना चाहते हैं?")) return;
-
-  const { error } = await supabaseClient
-    .from("invoices")
-    .delete()
-    .eq("id", invoice.id);
-
-  if (error) {
-    alert("Invoice Delete Error: " + error.message);
-    return;
-  }
-
-  alert("बिल सफलतापूर्वक हट गया।");
-  await updateAdminPanel();
-};
-
-  item.append(info, deleteButton);
-  adminInvoiceList.appendChild(item);
-});
     const requests = supportResult.data || [];
+
+    // Invoice Management
+    const { data: invoices, error: invoiceError } =
+      await supabaseClient
+        .from("invoices")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+    if (invoiceError) throw invoiceError;
+
+    const invoiceRows = invoices || [];
+    const adminInvoiceList = document.getElementById("adminInvoiceList");
+    const adminInvoiceCount = document.getElementById("adminInvoiceCount");
+
+    if (adminInvoiceList) {
+      adminInvoiceList.replaceChildren();
+
+      invoiceRows.forEach(invoice => {
+        const item = document.createElement("div");
+        item.style.cssText =
+          "padding:12px;margin:10px 0;background:white;border-radius:8px;";
+
+        const info = document.createElement("p");
+        info.textContent =
+          (invoice.invoice_number || "Invoice") + " | " +
+          (invoice.customer_name || "—") + " | ₹" +
+          Number(invoice.amount || 0).toFixed(2);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete";
+        deleteButton.type = "button";
+
+        deleteButton.onclick = async function() {
+          if (!confirm("क्या आप यह बिल हटाना चाहते हैं?")) return;
+
+          const { error } = await supabaseClient
+            .from("invoices")
+            .delete()
+            .eq("id", invoice.id);
+
+          if (error) {
+            alert("Invoice Delete Error: " + error.message);
+            return;
+          }
+
+          alert("बिल सफलतापूर्वक हट गया।");
+          await updateAdminPanel();
+        };
+
+        item.append(info, deleteButton);
+        adminInvoiceList.appendChild(item);
+      });
+    }
+
+    if (adminInvoiceCount) {
+      adminInvoiceCount.textContent = invoiceRows.length;
+    }
+
+    // Support Messages
     const requestIds = requests.map(request => request.id);
+    let supportMessages = [];
 
-let supportMessages = [];
+    if (requestIds.length > 0) {
+      const { data, error } = await supabaseClient
+        .from("support_messages")
+        .select("id,request_id,sender_id,sender_role,message,created_at")
+        .in("request_id", requestIds)
+        .order("created_at", { ascending: true });
 
-if (requestIds.length > 0) {
-  const { data: messagesData, error: messagesError } =
-    await supabaseClient
-      .from("support_messages")
-      .select("id,request_id,sender_id,sender_role,message,created_at")
-      .in("request_id", requestIds)
-      .order("created_at", { ascending: true });
-
-  if (messagesError) throw messagesError;
-
-  supportMessages = messagesData || [];
-}
-    const { data: adminAuthData, error: adminAuthError } =
-  await supabaseClient.auth.getUser();
-
-if (adminAuthError || !adminAuthData.user) {
-  throw new Error("Admin Login की जानकारी नहीं मिली।");
-}
-
-const adminUserId = adminAuthData.user.id;
-
-   const customerTotal = document.getElementById("adminCustomerTotal");
-
-if (customerTotal) {
-  customerTotal.textContent = customers.length;
-  if (customerDirectory) {
-  customerDirectory.replaceChildren();
-
-  const total = document.createElement("p");
-  total.style.fontWeight = "bold";
-  total.textContent = "कुल ग्राहक: " + customers.length;
-  customerDirectory.appendChild(total);
-
-  customers.forEach(c => {
-    const item = document.createElement("div");
-    item.style.cssText =
-      "background:#f8fafc;padding:12px;margin:8px 0;border-radius:8px;";
-
-    item.textContent =
-      (c.name || "नाम नहीं") + " | " +
-      (c.phone || "मोबाइल नहीं") + " | " +
-      (c.email || "ईमेल नहीं");
-
-    customerDirectory.appendChild(item);
-  });
-}
-}
-    document.getElementById("adminOrderCount").textContent =
-      orders.length;
-   const supportCount = document.getElementById("dsSupportCount");
-
-if (supportCount) {
-  supportCount.textContent = requests.length;
-}
-    
-    customerList.replaceChildren();
-    orderList.replaceChildren();
-
-orders.forEach(order => {
-  const item = document.createElement("div");
-  item.style.padding = "12px";
-  item.style.margin = "10px 0";
-  item.style.background = "white";
-  item.style.borderRadius = "8px";
-
-  const info = document.createElement("p");
-  info.textContent =
-    "ग्राहक: " + (order.customer_name || "—") +
-    " | मोबाइल: " + (order.phone || "—") +
-    " | सेवा: " + (order.service || "—") +
-    " | विवरण: " + (order.details || "—") +
-    " | स्थिति: " + (order.status || "Pending");
-
-  const status = document.createElement("select");
-
-  ["Pending", "Processing", "Completed", "Cancelled"].forEach(value => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = value;
-    if (value === order.status) option.selected = true;
-    status.appendChild(option);
-  });
-
-  const updateButton = document.createElement("button");
-  updateButton.textContent = "Update Status";
-  updateButton.type = "button";
-
-  updateButton.onclick = async function() {
-    const { error } = await supabaseClient
-      .from("orders")
-      .update({ status: status.value })
-      .eq("id", order.id);
-
-    if (error) {
-      alert("Status Update Error: " + error.message);
-      return;
+      if (error) throw error;
+      supportMessages = data || [];
     }
 
-    alert("Order Status अपडेट हो गया।");
-    await updateAdminPanel();
-  };
+    // Customer Directory
+    const customerTotal = document.getElementById("adminCustomerTotal");
 
-  item.append(info, status, updateButton);
-  const detailsBtn = document.createElement("button");
-detailsBtn.textContent = "पूरी जानकारी देखें";
-detailsBtn.style.cssText = "padding:8px;margin:5px;background:#063b83;color:white;border:0;border-radius:5px;";
+    if (customerTotal) {
+      customerTotal.textContent = customers.length;
+    }
 
-detailsBtn.onclick = function() {
-  alert(
-    "ग्राहक: " + (order.customer_name || "") +
-    "\nमोबाइल: " + (order.phone || "") +
-    "\nसेवा: " + (order.service || "") +
-    "\nजानकारी: " + (order.details || "") +
-    "\nस्थिति: " + (order.status || "") +
-    "\nतारीख: " + (order.created_at || "")
-  );
-};
+    if (customerDirectory) {
+      customerDirectory.replaceChildren();
 
-item.appendChild(detailsBtn);
-  orderList.appendChild(item);
-});
-// Customer Management List - Unique Customers from Orders
-const uniqueCustomers = {};
+      const total = document.createElement("p");
+      total.style.fontWeight = "bold";
+      total.textContent = "कुल ग्राहक: " + customers.length;
+      customerDirectory.appendChild(total);
 
-orders.forEach(order => {
-  if (order.user_id && !uniqueCustomers[order.user_id]) {
-    uniqueCustomers[order.user_id] = order;
-  }
-});
+      customers.forEach(c => {
+        const item = document.createElement("div");
+        item.style.cssText =
+          "background:#f8fafc;padding:12px;margin:8px 0;border-radius:8px;";
 
-const customerRecords = Object.values(uniqueCustomers);
+        item.textContent =
+          (c.name || "नाम नहीं") + " | " +
+          (c.phone || "मोबाइल नहीं") + " | " +
+          (c.email || "ईमेल नहीं");
 
-const customerCount = document.getElementById("adminCustomerCount");
+        customerDirectory.appendChild(item);
+      });
+    }
 
-if (customerCount) {
-  customerCount.textContent = customerRecords.length;
-}
+    const orderCount = document.getElementById("adminOrderCount");
+    if (orderCount) orderCount.textContent = orders.length;
 
-customerList.replaceChildren();
+    const supportCount = document.getElementById("dsSupportCount");
+    if (supportCount) supportCount.textContent = requests.length;
 
-if (customerRecords.length === 0) {
-  customerList.textContent = "अभी कोई ग्राहक नहीं मिला।";
-}
+    // Customer Management - Unique Customers
+    const uniqueCustomers = {};
 
-customerRecords.forEach(customer => {
-  const item = document.createElement("div");
-  item.style.cssText =
-    "padding:12px;margin:10px 0;background:white;border-bottom:1px solid #ddd;";
-
-  const info = document.createElement("p");
-
-  info.textContent =
-    "👤 नाम: " + (customer.customer_name || "—") +
-    "\n📱 मोबाइल: " + (customer.phone || "—") +
-    "\n📅 तारीख: " +
-    (customer.created_at
-      ? new Date(customer.created_at).toLocaleDateString("hi-IN")
-      : "—");
-
-  item.appendChild(info);
-  customerList.appendChild(item);
-});
-    orderList.replaceChildren();
     orders.forEach(order => {
-      const item = document.createElement("div");
-      item.dataset.search = [
-  order.customer_name,
-  order.phone,
-  order.service,
-  order.status,
-  order.details
-].join(" ").toLowerCase();
-      const info = document.createElement("p");
-      info.textContent = (order.service || "—") + " | " +
-        (order.details || "");
-
-      const status = document.createElement("select");
-
-      ["Pending", "Processing", "Completed"].forEach(value => {
-        const option = document.createElement("option");
-        option.value = value;
-        option.textContent = value;
-        status.appendChild(option);
-      });
-
-      status.value = order.status || "Pending";
-
-      status.addEventListener("change", async function() {
-        const { error } = await supabaseClient
-          .from("orders")
-          .update({ status: this.value })
-          .eq("id", order.id);
-
-        if (error) alert("Order Status Error: " + error.message);
-      });
-      
-const billButton = document.createElement("button");
-billButton.textContent = "Invoice बनाएँ";
-billButton.onclick = function() {
-  document.getElementById("billCustomer").value =
-    (order.details || "").match(/नाम:\s*(.*)/)?.[1] || "";
-  document.getElementById("billService").value =
-    order.service || "";
-  document.getElementById("billPhone").value =
-    (order.details || "").match(/मोबाइल:\s*(.*)/)?.[1] || "";
-  document.getElementById("dsInvoice").scrollIntoView({
-    behavior: "smooth"
-  });
-item.appendChild(billButton);
-    
-      item.append(info, status);
-      const detailsBtn = document.createElement("button");
-detailsBtn.textContent = "पूरी जानकारी देखें";
-detailsBtn.style.cssText =
-  "padding:8px;margin:5px;background:#063b83;color:white;border:0;border-radius:5px;";
-
-detailsBtn.onclick = function() {
-  alert(
-    "ग्राहक: " + (order.customer_name || "") +
-    "\nमोबाइल: " + (order.phone || "") +
-    "\nसेवा: " + (order.service || "") +
-    "\nजानकारी: " + (order.details || "") +
-    "\nस्थिति: " + (order.status || "") +
-    "\nतारीख: " + (order.created_at || "")
-  );
-};
-
-item.appendChild(detailsBtn);
-
-if (order.file_path) {
-  const fileBtn = document.createElement("button");
-  fileBtn.textContent = "📎 PDF / फोटो देखें";
-  fileBtn.style.cssText =
-    "padding:8px;margin:5px;background:#15803d;color:white;border:0;border-radius:5px;";
-
-  fileBtn.onclick = async function() {
-    const { data, error } = await supabaseClient
-      .storage
-      .from("customer-uploads")
-      .createSignedUrl(order.file_path, 3600);
-
-    if (error || !data?.signedUrl) {
-      alert("फाइल नहीं खुली: " + (error?.message || "त्रुटि"));
-      return;
-    }
-
-    window.open(data.signedUrl, "_blank");
-  };
-
-  item.appendChild(fileBtn);
-}
-
-orderList.appendChild(item);
-});
-    const orderSearch = document.createElement("input");
-orderSearch.type = "text";
-orderSearch.placeholder = "नाम, मोबाइल या सेवा से ऑर्डर खोजें";
-orderSearch.style.cssText = "padding:12px;width:90%;margin:10px 0;";
-orderList.appendChild(orderSearch);
-    
-    orderSearch.addEventListener("input", function() {
-  const query = this.value.trim().toLowerCase();
-
-orderList.querySelectorAll("div[data-search]").forEach(item => {
-  item.style.display =
-    item.dataset.search.includes(query) ? "" : "none";
-});
-});
-
-  supportList.replaceChildren();
-
-requests.forEach(request => {
-  const item = document.createElement("div");
-  item.style.border = "1px solid #ccc";
-  item.style.padding = "12px";
-  item.style.marginBottom = "12px";
-  item.style.borderRadius = "8px";
-
-  const details = request.details || "";
-
-  const getDetail = (label) => {
-    const match = details.match(
-      new RegExp("(?:^|\\n)" + label + ":\\s*([^\\n]*)", "i")
-    );
-    return match ? match[1].trim() : "";
-  };
-
-  const customerName = getDetail("नाम") || "नाम उपलब्ध नहीं";
-  const customerPhone = getDetail("Phone") || "नंबर उपलब्ध नहीं";
-  const customerEmail = getDetail("Email") || "Email उपलब्ध नहीं";
-
-  const heading = document.createElement("h3");
-  heading.textContent = "ग्राहक: " + customerName;
-
-  const contact = document.createElement("p");
-  contact.textContent =
-    "मोबाइल: " + customerPhone +
-    " | Email: " + customerEmail;
-
-  const topic = document.createElement("p");
-  topic.textContent = "विषय: " + (request.topic || "—");
-
-  const status = document.createElement("select");
-
-  ["Pending", "Processing", "Solved"].forEach(value => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = value;
-    status.appendChild(option);
-  });
-
-  status.value = request.status || "Pending";
-
-  status.addEventListener("change", async function () {
-    const { error } = await supabaseClient
-      .from("support_requests")
-      .update({ status: this.value })
-      .eq("id", request.id);
-
-    if (error) {
-      alert("Status Error: " + error.message);
-    }
-  });
-
-  const chatHeading = document.createElement("h4");
-  chatHeading.textContent = "Message History";
-
-  const chatBox = document.createElement("div");
-  chatBox.style.padding = "8px";
-  chatBox.style.background = "#f5f5f5";
-  chatBox.style.margin = "8px 0";
-
-  const requestMessages = supportMessages.filter(
-    msg => msg.request_id === request.id
-  );
-
-  if (requestMessages.length === 0) {
-    chatBox.textContent = "अभी कोई Message नहीं है।";
-  } else {
-    requestMessages.forEach(msg => {
-      const line = document.createElement("p");
-
-      line.textContent =
-        (msg.sender_role === "admin" ? "Admin: " : "Customer: ") +
-        msg.message;
-
-      chatBox.appendChild(line);
+      if (order.user_id && !uniqueCustomers[order.user_id]) {
+        uniqueCustomers[order.user_id] = order;
+      }
     });
-  }
 
-  const replyInput = document.createElement("textarea");
-  replyInput.placeholder = "ग्राहक को अपना जवाब लिखें...";
-  replyInput.style.width = "100%";
-  replyInput.rows = 3;
+    const customerRecords = Object.values(uniqueCustomers);
 
-  const replyButton = document.createElement("button");
-  replyButton.textContent = "Send Reply";
-  replyButton.type = "button";
-
-  replyButton.onclick = async function () {
-    const replyText = replyInput.value.trim();
-
-    if (!replyText) {
-      alert("पहले Reply लिखें।");
-      return;
+    const customerCount = document.getElementById("adminCustomerCount");
+    if (customerCount) {
+      customerCount.textContent = customerRecords.length;
     }
 
-    replyButton.disabled = true;
+    if (customerList) {
+      customerList.replaceChildren();
 
-    const { error } = await supabaseClient
-      .from("support_messages")
-      .insert([{
-        request_id: request.id,
-        sender_id: adminUserId,
-        sender_role: "admin",
-        message: replyText
-      }]);
+      if (customerRecords.length === 0) {
+        customerList.textContent = "अभी कोई ग्राहक नहीं मिला।";
+      }
 
-    if (error) {
-      alert("Reply Error: " + error.message);
-      replyButton.disabled = false;
-      return;
+      customerRecords.forEach(customer => {
+        const item = document.createElement("div");
+        item.style.cssText =
+          "padding:12px;margin:10px 0;background:white;border-bottom:1px solid #ddd;";
+
+        const info = document.createElement("p");
+        info.textContent =
+          "👤 नाम: " + (customer.customer_name || "—") +
+          "\n📱 मोबाइल: " + (customer.phone || "—") +
+          "\n📅 तारीख: " +
+          (customer.created_at
+            ? new Date(customer.created_at).toLocaleDateString("hi-IN")
+            : "—");
+
+        item.appendChild(info);
+        customerList.appendChild(item);
+      });
     }
 
-    await supabaseClient
-      .from("support_requests")
-      .update({ status: "Processing" })
-      .eq("id", request.id);
+    // Orders List - Single List Only
+    if (orderList) {
+      orderList.replaceChildren();
 
-    alert("Reply सफलतापूर्वक भेज दिया गया!");
-    await updateAdminPanel();
-  };
+      const orderSearch = document.createElement("input");
+      orderSearch.type = "text";
+      orderSearch.placeholder = "नाम, मोबाइल या सेवा से ऑर्डर खोजें";
+      orderSearch.style.cssText =
+        "padding:12px;width:90%;margin:10px 0;border:1px solid #ccc;border-radius:8px;";
 
-  const whatsapp = document.createElement("button");
-  whatsapp.textContent = "WhatsApp Reply";
-  whatsapp.type = "button";
+      orderList.appendChild(orderSearch);
 
-  whatsapp.onclick = function () {
-    const phone = customerPhone.replace(/\D/g, "");
+      const orderCards = document.createElement("div");
+      orderList.appendChild(orderCards);
 
-    if (!phone) {
-      alert("मोबाइल नंबर नहीं मिला।");
-      return;
+      orders.forEach(order => {
+        const item = document.createElement("div");
+
+        item.style.cssText =
+          "padding:12px;margin:10px 0;background:white;border:1px solid #ddd;border-radius:8px;";
+
+        item.dataset.search = [
+          order.customer_name,
+          order.phone,
+          order.service,
+          order.status,
+          order.details
+        ].join(" ").toLowerCase();
+
+        const info = document.createElement("p");
+        info.textContent =
+          "ग्राहक: " + (order.customer_name || "—") +
+          " | मोबाइल: " + (order.phone || "—") +
+          " | सेवा: " + (order.service || "—") +
+          " | विवरण: " + (order.details || "—") +
+          " | स्थिति: " + (order.status || "Pending");
+
+        const status = document.createElement("select");
+
+        ["Pending", "Processing", "Completed", "Cancelled"].forEach(value => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = value;
+          status.appendChild(option);
+        });
+
+        status.value = order.status || "Pending";
+
+        const updateButton = document.createElement("button");
+        updateButton.textContent = "Update Status";
+        updateButton.type = "button";
+
+        updateButton.onclick = async function() {
+          const { error } = await supabaseClient
+            .from("orders")
+            .update({ status: status.value })
+            .eq("id", order.id);
+
+          if (error) {
+            alert("Status Update Error: " + error.message);
+            return;
+          }
+
+          alert("Order Status अपडेट हो गया।");
+          await updateAdminPanel();
+        };
+
+        // Complete Details Button
+        const detailsBtn = document.createElement("button");
+        detailsBtn.textContent = "पूरी जानकारी देखें";
+        detailsBtn.type = "button";
+        detailsBtn.style.cssText =
+          "padding:8px;margin:5px;background:#063b83;color:white;border:0;border-radius:5px;";
+
+        detailsBtn.onclick = function() {
+          alert(
+            "ग्राहक: " + (order.customer_name || "") +
+            "\nमोबाइल: " + (order.phone || "") +
+            "\nसेवा: " + (order.service || "") +
+            "\nजानकारी: " + (order.details || "") +
+            "\nस्थिति: " + (order.status || "") +
+            "\nतारीख: " + (order.created_at || "")
+          );
+        };
+
+        // Create Invoice Button
+        const billButton = document.createElement("button");
+        billButton.textContent = "Invoice बनाएँ";
+        billButton.type = "button";
+        billButton.style.cssText =
+          "padding:8px;margin:5px;background:#7c3aed;color:white;border:0;border-radius:5px;";
+
+        billButton.onclick = function() {
+          const billCustomer = document.getElementById("billCustomer");
+          const billService = document.getElementById("billService");
+          const billPhone = document.getElementById("billPhone");
+          const invoiceSection = document.getElementById("dsInvoice");
+
+          if (!billCustomer || !billService || !billPhone || !invoiceSection) {
+            alert("Invoice Form के कुछ HTML IDs नहीं मिले।");
+            return;
+          }
+
+          billCustomer.value = order.customer_name || "";
+          billService.value = order.service || "";
+          billPhone.value = order.phone || "";
+
+          invoiceSection.scrollIntoView({ behavior: "smooth" });
+        };
+
+        item.append(info, status, updateButton, detailsBtn, billButton);
+
+        // PDF / Photo Button
+        if (order.file_path) {
+          const fileBtn = document.createElement("button");
+          fileBtn.textContent = "📎 PDF / फोटो देखें";
+          fileBtn.type = "button";
+          fileBtn.style.cssText =
+            "padding:8px;margin:5px;background:#15803d;color:white;border:0;border-radius:5px;";
+
+          fileBtn.onclick = async function() {
+            const newTab = window.open("about:blank", "_blank");
+
+            if (!newTab) {
+              alert("फाइल खोलने के लिए Browser में Pop-ups की अनुमति दें।");
+              return;
+            }
+
+            newTab.document.title = "फाइल खुल रही है...";
+
+            const { data, error } = await supabaseClient
+              .storage
+              .from("customer-uploads")
+              .createSignedUrl(order.file_path, 3600);
+
+            if (error || !data?.signedUrl) {
+              newTab.close();
+              alert("फाइल नहीं खुली: " + (error?.message || "त्रुटि"));
+              return;
+            }
+
+            newTab.location.href = data.signedUrl;
+          };
+
+          item.appendChild(fileBtn);
+        } else {
+          const noFile = document.createElement("p");
+          noFile.textContent = "इस ऑर्डर के साथ कोई फाइल अपलोड नहीं हुई।";
+          noFile.style.color = "#64748b";
+          item.appendChild(noFile);
+        }
+
+        orderCards.appendChild(item);
+      });
+
+      // Order Search
+      orderSearch.addEventListener("input", function() {
+        const query = this.value.trim().toLowerCase();
+
+        orderCards.querySelectorAll("div[data-search]").forEach(item => {
+          item.style.display =
+            item.dataset.search.includes(query) ? "" : "none";
+        });
+      });
+
+      if (orders.length === 0) {
+        const empty = document.createElement("p");
+        empty.textContent = "अभी कोई ऑर्डर नहीं है।";
+        orderCards.appendChild(empty);
+      }
     }
 
-    const waText = encodeURIComponent(
-      "नमस्ते, Digital Studio Support की ओर से आपकी सहायता के लिए संपर्क कर रहे हैं।"
-    );
+    // Support Requests and Replies
+    if (supportList) {
+      supportList.replaceChildren();
 
-    window.open(
-      "https://wa.me/" + phone + "?text=" + waText,
-      "_blank"
-    );
-  };
+      requests.forEach(request => {
+        const item = document.createElement("div");
+        item.style.cssText =
+          "border:1px solid #ccc;padding:12px;margin-bottom:12px;border-radius:8px;";
 
-  const deleteButton = document.createElement("button");
-  deleteButton.textContent = "Delete Request";
-  deleteButton.type = "button";
+        const details = request.details || "";
 
-  deleteButton.onclick = async function () {
-    if (!confirm("क्या आप यह Support Request हटाना चाहते हैं?")) return;
+        const getDetail = label => {
+          const match = details.match(
+            new RegExp("(?:^|\\n)" + label + ":\\s*([^\\n]*)", "i")
+          );
+          return match ? match[1].trim() : "";
+        };
 
-    const { error } = await supabaseClient
-      .from("support_requests")
-      .delete()
-      .eq("id", request.id);
+        const customerName = getDetail("नाम") || "नाम उपलब्ध नहीं";
+        const customerPhone = getDetail("Phone") || "नंबर उपलब्ध नहीं";
+        const customerEmail = getDetail("Email") || "Email उपलब्ध नहीं";
 
-    if (error) {
-      alert("Delete Error: " + error.message);
-      return;
+        const heading = document.createElement("h3");
+        heading.textContent = "ग्राहक: " + customerName;
+
+        const contact = document.createElement("p");
+        contact.textContent =
+          "मोबाइल: " + customerPhone +
+          " | Email: " + customerEmail;
+
+        const topic = document.createElement("p");
+        topic.textContent = "विषय: " + (request.topic || "—");
+
+        const supportStatus = document.createElement("select");
+
+        ["Pending", "Processing", "Solved"].forEach(value => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = value;
+          supportStatus.appendChild(option);
+        });
+
+        supportStatus.value = request.status || "Pending";
+
+        supportStatus.addEventListener("change", async function() {
+          const { error } = await supabaseClient
+            .from("support_requests")
+            .update({ status: this.value })
+            .eq("id", request.id);
+
+          if (error) alert("Status Error: " + error.message);
+        });
+
+        const chatHeading = document.createElement("h4");
+        chatHeading.textContent = "Message History";
+
+        const chatBox = document.createElement("div");
+        chatBox.style.cssText =
+          "padding:8px;background:#f5f5f5;margin:8px 0;";
+
+        const requestMessages = supportMessages.filter(
+          msg => msg.request_id === request.id
+        );
+
+        if (requestMessages.length === 0) {
+          chatBox.textContent = "अभी कोई Message नहीं है।";
+        } else {
+          requestMessages.forEach(msg => {
+            const line = document.createElement("p");
+            line.textContent =
+              (msg.sender_role === "admin" ? "Admin: " : "Customer: ") +
+              msg.message;
+            chatBox.appendChild(line);
+          });
+        }
+
+        const replyInput = document.createElement("textarea");
+        replyInput.placeholder = "ग्राहक को अपना जवाब लिखें...";
+        replyInput.style.width = "100%";
+        replyInput.rows = 3;
+
+        const replyButton = document.createElement("button");
+        replyButton.textContent = "Send Reply";
+        replyButton.type = "button";
+
+        replyButton.onclick = async function() {
+          const replyText = replyInput.value.trim();
+
+          if (!replyText) {
+            alert("पहले Reply लिखें।");
+            return;
+          }
+
+          replyButton.disabled = true;
+
+          const { error } = await supabaseClient
+            .from("support_messages")
+            .insert([{
+              request_id: request.id,
+              sender_id: adminUserId,
+              sender_role: "admin",
+              message: replyText
+            }]);
+
+          if (error) {
+            alert("Reply Error: " + error.message);
+            replyButton.disabled = false;
+            return;
+          }
+
+          await supabaseClient
+            .from("support_requests")
+            .update({ status: "Processing" })
+            .eq("id", request.id);
+
+          alert("Reply सफलतापूर्वक भेज दिया गया!");
+          await updateAdminPanel();
+        };
+
+        const whatsapp = document.createElement("button");
+        whatsapp.textContent = "WhatsApp Reply";
+        whatsapp.type = "button";
+
+        whatsapp.onclick = function() {
+          const phone = customerPhone.replace(/\D/g, "");
+
+          if (!phone) {
+            alert("मोबाइल नंबर नहीं मिला।");
+            return;
+          }
+
+          const waText = encodeURIComponent(
+            "नमस्ते, Digital Studio Support की ओर से आपकी सहायता के लिए संपर्क कर रहे हैं।"
+          );
+
+          window.open(
+            "https://wa.me/" + phone + "?text=" + waText,
+            "_blank"
+          );
+        };
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "Delete Request";
+        deleteButton.type = "button";
+
+        deleteButton.onclick = async function() {
+          if (!confirm("क्या आप यह Support Request हटाना चाहते हैं?")) return;
+
+          const { error } = await supabaseClient
+            .from("support_requests")
+            .delete()
+            .eq("id", request.id);
+
+          if (error) {
+            alert("Delete Error: " + error.message);
+            return;
+          }
+
+          await updateAdminPanel();
+        };
+
+        item.append(
+          heading,
+          contact,
+          topic,
+          supportStatus,
+          chatHeading,
+          chatBox,
+          replyInput,
+          replyButton,
+          whatsapp,
+          deleteButton
+        );
+
+        supportList.appendChild(item);
+      });
     }
-
-    await updateAdminPanel();
-  };
-
-  item.append(
-    heading,
-    contact,
-    topic,
-    status,
-    chatHeading,
-    chatBox,
-    replyInput,
-    replyButton,
-    whatsapp,
-    deleteButton
-  );
-
-  supportList.appendChild(item);
-});
 
   } catch (error) {
     alert("Dashboard Error: " + error.message);
+    console.error("Dashboard Error:", error);
   }
 }
-    
-</script>
-  <section id="customerOrder" style="padding:20px;background:#eef4ff;border-radius:12px;margin:20px;">
-  <h2>Customer Order Form</h2>
-  <form id="orderForm">
-    <input id="orderName" placeholder="ग्राहक का नाम" required style="display:block;padding:12px;margin:10px 0;width:90%;">
-    <input id="orderPhone" placeholder="मोबाइल नंबर" required style="display:block;padding:12px;margin:10px 0;width:90%;">
-    <select id="orderService" required style="display:block;padding:12px;margin:10px 0;width:95%;">
-      <option value="">सेवा चुनें</option>
-      <option>Application Writing</option>
-      <option>Resume / Bio-data</option>
-      <option>Letter Writing</option>
-      <option>Other Digital Service</option>
-    </select>
-    <textarea id="orderDetails" placeholder="ऑर्डर की जानकारी" required style="display:block;padding:12px;margin:10px 0;width:90%;"></textarea>
-    <button type="submit" style="padding:12px 20px;background:#063b83;color:white;border:0;border-radius:8px;">Submit Order</button>
-  </form>
-  <p id="orderMessage"></p>
-</section>
-<section style="padding:20px;background:#eef4ff;border-radius:12px;margin:20px;">
-  <h2>मेरे ऑर्डर की स्थिति</h2>
-  <input
-    id="checkPhone"
-    type="tel"
-    placeholder="मोबाइल नंबर"
-    style="padding:12px;width:90%;"
-  >
-  <button
-    type="button"
-    onclick="checkMyOrder()"
-    style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;"
-  >
-    ऑर्डर ट्रैक करें
-  </button>
-  <div id="myOrderResult"></div>
-</section>
-  <section id="dsNotifications" style="padding:20px;margin:20px;background:#eef4ff;border-radius:12px;">
-  <h2>🔔 मेरी Notifications</h2>
-  <button onclick="loadNotifications()" style="padding:12px;background:#063b83;color:white;border:0;border-radius:8px;">
-    Notifications देखें
-  </button>
-  <div id="notificationList"></div>
-</section>
-<script>
-document.getElementById("orderForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
-  const message = document.getElementById("orderMessage");
-  const name = document.getElementById("orderName").value.trim();
-  const phone = document.getElementById("orderPhone").value.trim();
-  const service = document.getElementById("orderService").value;
-  const details = document.getElementById("orderDetails").value.trim();
-
-  message.textContent = "ऑर्डर सेव हो रहा है...";
-
-  const { data: userData, error: userError } =
-    await supabaseClient.auth.getUser();
-
-  if (userError || !userData.user) {
-    message.textContent = "पहले Customer Login करें।";
-    return;
-  }
-
-  const { error } = await supabaseClient
-
-  .from("orders")
-.insert([{
-  user_id: userData.user.id,
-  customer_name: name,
-  phone: phone,
-  service: service,
-  details: details,
-  status: "Pending"
-}]);
-
-  if (error) {
-    message.textContent = "Order Error: " + error.message;
-    return;
-  }
-
-  message.textContent = "आपका Online Order सफलतापूर्वक सेव हो गया!";
-  this.reset();
-});
 </script>
 
 <script>
