@@ -49,7 +49,61 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
 <div class="ai" onclick="openService('AI Studio')"><span class="emoji">✨</span><div><b>AI Studio</b><p>AI सहायता वाला अलग कार्यक्षेत्र</p></div></div></section>
 <section id="orders" class="page"><div class="head"><h2>My Orders</h2><span class="tag">Customer</span></div><div class="panel"><b>अभी कोई ऑर्डर नहीं</b><p class="muted">आपके नए और पुराने ऑर्डर यहाँ दिखाई देंगे।</p></div></section>
 <section id="payments" class="page"><div class="head"><h2>Payments</h2></div><div class="panel"><b>Payment History</b><p class="muted">भुगतान की स्थिति, रसीद और इनवॉइस यहाँ दिखाई देंगे। वास्तविक भुगतान मौजूदा payment setup से जुड़ेगा।</p></div><div class="panel"><b>Invoices</b><p class="muted">आपके बिल और रसीदें।</p></div></section>
-<section id="profile" class="page"><div class="head"><h2>My Profile</h2></div><div class="panel"><b>Customer Account</b><p class="muted">नाम, ईमेल, मोबाइल और अकाउंट सेटिंग्स।</p><button class="action" onclick="alert('Profile और login को मौजूदा authentication से जोड़ा जाएगा।')">Profile Settings (Demo)</button></div><div class="panel"><b>Help & Support</b><p class="muted">सवाल पूछें और अपने support messages देखें।</p></div></section>
+<section id="profile" class="page">
+  <div class="head">
+    <h2>My Profile</h2>
+    <span class="tag">Customer Account</span>
+  </div>
+
+  <div class="panel">
+    <h3>Customer Login</h3>
+    <input class="field" id="customerEmail" type="email"
+      placeholder="अपना Email लिखें">
+
+    <input class="field" id="customerPassword" type="password"
+      placeholder="अपना Password लिखें">
+
+    <button class="action" type="button" onclick="customerLogin()">
+      Login
+    </button>
+
+    <p id="customerAuthMessage" class="muted"></p>
+  </div>
+
+  <div class="panel">
+    <h3>नया Customer Account बनाएँ</h3>
+
+    <input class="field" id="customerName" type="text"
+      placeholder="पूरा नाम">
+
+    <input class="field" id="customerSignupEmail" type="email"
+      placeholder="Email">
+
+    <input class="field" id="customerSignupPassword" type="password"
+      placeholder="नया Password">
+
+    <button class="action" type="button" onclick="customerSignup()">
+      Sign Up
+    </button>
+
+    <p id="customerSignupMessage" class="muted"></p>
+  </div>
+
+  <div class="panel">
+    <button class="action" type="button" onclick="customerForgotPassword()">
+      Forgot Password?
+    </button>
+
+    <button class="action" type="button" onclick="customerLogout()">
+      Logout
+    </button>
+  </div>
+
+  <div class="panel">
+    <h3>Help & Support</h3>
+    <p class="muted">अपने सवाल और सहायता अनुरोध यहाँ देख सकेंगे।</p>
+  </div>
+</section>
 </main>
 <nav>
 <button class="active" data-page="home" onclick="go('home')"><span>⌂</span>Home</button>
@@ -82,5 +136,76 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
     console.log("Supabase Server Test Successful");
   }
 });
+</script>
+  <script>
+window.customerLogin = async function() {
+  const email = document.getElementById("customerEmail").value.trim();
+  const password = document.getElementById("customerPassword").value;
+  const msg = document.getElementById("customerAuthMessage");
+
+  if (!email || !password) {
+    msg.textContent = "Email और Password भरें।";
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  msg.textContent = error ? error.message : "Login सफल हुआ!";
+};
+
+window.customerSignup = async function() {
+  const name = document.getElementById("customerName").value.trim();
+  const email = document.getElementById("customerSignupEmail").value.trim();
+  const password = document.getElementById("customerSignupPassword").value;
+  const msg = document.getElementById("customerSignupMessage");
+
+  if (!name || !email || !password) {
+    msg.textContent = "सभी जानकारी भरें।";
+    return;
+  }
+
+  if (password.length < 6) {
+    msg.textContent = "Password कम से कम 6 अक्षर का होना चाहिए।";
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: name }
+    }
+  });
+
+  msg.textContent = error
+    ? error.message
+    : "Registration अनुरोध सफल! Email Confirmation की जाँच करें।";
+};
+
+window.customerForgotPassword = async function() {
+  const email = document.getElementById("customerEmail").value.trim();
+  const msg = document.getElementById("customerAuthMessage");
+
+  if (!email) {
+    msg.textContent = "पहले Login वाले बॉक्स में Email लिखें।";
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+
+  msg.textContent = error
+    ? error.message
+    : "Password Reset Email भेजने का अनुरोध सफल हुआ।";
+};
+
+window.customerLogout = async function() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  document.getElementById("customerAuthMessage").textContent =
+    error ? error.message : "Logout सफल हुआ!";
+};
 </script>
 </body></html>
