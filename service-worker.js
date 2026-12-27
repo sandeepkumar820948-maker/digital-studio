@@ -1,8 +1,9 @@
-const CACHE_NAME = "digital-studio-v4";
+const CACHE_NAME = "digital-studio-v5";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
+  "./customer-app.html",
   "./manifest.json",
   "./icon.svg",
   "./offline-test.html"
@@ -21,7 +22,10 @@ self.addEventListener("activate", event => {
     caches.keys().then(keys =>
       Promise.all(
         keys
-          .filter(key => key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith("digital-studio-") &&
+            key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
       )
     ).then(() => self.clients.claim())
@@ -35,20 +39,58 @@ self.addEventListener("fetch", event => {
   if (request.headers.has("Authorization")) return;
 
   const url = new URL(request.url);
+  const scope = new URL(self.registration.scope);
 
-  // दूसरे डोमेन और Supabase/API requests को Cache न करें
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== scope.origin) return;
+  if (!url.pathname.startsWith(scope.pathname)) return;
 
-  const allowedFiles = FILES_TO_CACHE.map(
-    file => new URL(file, self.registration.scope).href
-  );
+  const relativePath = url.pathname.slice(scope.pathname.length);
 
-  // केवल चुनी हुई Static Files Cache से उपलब्ध होंगी
-  if (!allowedFiles.includes(url.href)) return;
+  let cacheFile = null;
+
+  if (request.mode === "navigate") {
+    if (relativePath === "" || relativePath === "index.html") {
+      cacheFile = "./index.html";
+    } else if (relativePath === "customer-app.html") {
+      cacheFile = "./customer-app.html";
+    }
+  } else {
+    const allowedFiles = [
+      "manifest.json",
+      "icon.svg",
+      "offline-test.html"
+    ];
+
+    if (allowedFiles.includes(relativePath)) {
+      cacheFile = "./" + relativePath;
+    }
+  }
+
+  if (!cacheFile) {
+    if (request.mode !== "navigate") return;
+  }
 
   event.respondWith(
-    caches.match(request).then(cached => {
-      return cached || fetch(request);
-    })
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+
+      if (cacheFile) {
+        const cached = await cache.match(cacheFile);
+
+        if (cached) return cached;
+      }
+
+      try {
+        return await fetch(request);
+      } catch (error) {
+        if (request.mode === "navigate") {
+          const offlinePage = await cache.match("./offline-test.html");
+
+          if (offlinePage) return offlinePage;
+        }
+
+        throw error;
+      }
+    })()
   );
 });
