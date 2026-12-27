@@ -61,4 +61,19 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
 <script>
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
 function openService(name){go('services');document.getElementById('serviceName').textContent=name;document.getElementById('serviceDetail').classList.add('show');setTimeout(()=>document.getElementById('serviceDetail').scrollIntoView({behavior:'smooth',block:'center'}),80);}
-</script></body></html>
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://xtioweddtgshsxbfkfae.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_Nsh6NFvJKhwPGWeGxqA5JQ_suAYtaYU";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("Digital Studio Supabase Connected");
+</script>
+</body></html>
