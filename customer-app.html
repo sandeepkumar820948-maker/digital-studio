@@ -45,7 +45,29 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
 <button class="tile" onclick="openService('Social Media Post')"><span class="emoji">📣</span><b>Social Media Post</b><small>पोस्ट और थंबनेल</small></button>
 <button class="tile" onclick="openService('Business Design')"><span class="emoji">💼</span><b>Business Design</b><small>विजिटिंग कार्ड और प्रचार</small></button>
 <button class="tile" onclick="openService('PDF & Documents')"><span class="emoji">📑</span><b>PDF & Documents</b><small>PDF और फाइल सेवाएँ</small></button>
-</div><div id="serviceDetail" class="panel service-detail"><div class="row"><b id="serviceName">Service</b><span class="tag">Preview</span></div><p class="muted">यहाँ ग्राहक अपनी जरूरत बताएगा, जरूरी जानकारी/फोटो देगा और ऑर्डर की रिक्वेस्ट भेज सकेगा। असली ऑर्डर सबमिशन को backend से जोड़ना बाकी है।</p><input class="field" placeholder="अपना नाम / काम का शीर्षक"><textarea class="field" rows="3" placeholder="आपको कैसा डिजाइन या काम चाहिए?"></textarea><button class="action" onclick="alert('यह Demo है। असली Order सुविधा backend integration के बाद चालू होगी।')">ऑर्डर रिक्वेस्ट (Demo)</button></div>
+<div id="serviceDetail" class="panel service-detail">
+  <div class="row">
+    <b id="serviceName">Service</b>
+    <span class="tag">Order Form</span>
+  </div>
+
+  <input class="field" id="orderCustomerName"
+    placeholder="अपना पूरा नाम">
+
+  <input class="field" id="orderCustomerPhone"
+    type="tel" placeholder="मोबाइल नंबर">
+
+  <textarea class="field" id="orderCustomerDetails"
+    rows="4" placeholder="आपको कैसा डिजाइन या काम चाहिए?"></textarea>
+
+  <button class="action" type="button"
+    onclick="submitCustomerOrder()">
+    ऑर्डर सबमिट करें
+  </button>
+
+  <p id="orderSubmitMessage" class="muted"
+    aria-live="polite"></p>
+</div>
 <div class="ai" onclick="openService('AI Studio')"><span class="emoji">✨</span><div><b>AI Studio</b><p>AI सहायता वाला अलग कार्यक्षेत्र</p></div></div></section>
 <section id="orders" class="page">
   <div class="head"><h2>My Orders</h2><button onclick="loadCustomerOrders()">Refresh</button></div>
