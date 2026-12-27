@@ -196,6 +196,58 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
     item.append(title, details, status);
     list.appendChild(item);
   });
+  }
+  async function loadCustomerPayments() {
+  const list = document.getElementById("customerPaymentsList");
+
+  list.textContent = "भुगतान लोड हो रहे हैं...";
+
+  const { data: { session }, error: sessionError } =
+    await supabaseClient.auth.getSession();
+
+  if (sessionError || !session) {
+    list.textContent = "पहले Customer Login करें।";
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("payments")
+    .select("id, amount, payment_method, payment_status, payment_type, transaction_id, created_at")
+    .eq("user_id", session.user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Error: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "अभी कोई भुगतान रिकॉर्ड नहीं मिला।";
+    return;
+  }
+
+  list.replaceChildren();
+
+  data.forEach(payment => {
+    const item = document.createElement("div");
+    item.style.padding = "12px";
+    item.style.borderBottom = "1px solid #ddd";
+
+    const amount = document.createElement("b");
+    amount.textContent = "राशि: ₹" + payment.amount;
+
+    const status = document.createElement("p");
+    status.textContent = "स्थिति: " + (payment.payment_status || "Pending");
+
+    const method = document.createElement("p");
+    method.textContent = "तरीका: " + (payment.payment_method || "—");
+
+    const type = document.createElement("p");
+    type.textContent = "भुगतान प्रकार: " + (payment.payment_type || "—");
+
+    item.append(amount, status, method, type);
+    list.appendChild(item);
+  });
 }
 </script>
   <script>
