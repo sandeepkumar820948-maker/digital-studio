@@ -811,7 +811,7 @@ ${prompt}
   result.textContent = output;
   result.style.display = "block";
 }
-
+<script>
 function copyFreeAI() {
   const result = document.getElementById("aiResult");
 
@@ -824,7 +824,8 @@ function copyFreeAI() {
     .then(() => alert("कॉपी हो गया।"))
     .catch(() => alert("कॉपी नहीं हुआ।"));
 }
-  function printAIResult() {
+  
+ function printAIResult() {
   const result = document.getElementById("aiResult");
 
   if (!result || !result.textContent.trim()) {
@@ -835,18 +836,29 @@ function copyFreeAI() {
   const w = window.open("", "_blank");
 
   if (!w) {
-    alert("ब्राउज़र में Pop-up की अनुमति दें।");
+    alert("Pop-up की अनुमति दें।");
     return;
   }
 
-  const content = document.createElement("pre");
-  content.style.cssText =
-    "white-space:pre-wrap;font:16px Arial;line-height:1.7;padding:20px;";
-  content.textContent = result.textContent;
+  w.document.open();
+  w.document.write(`
+    <!DOCTYPE html>
+    <html lang="hi">
+    <head>
+      <meta charset="UTF-8">
+      <title>Digital Studio AI Result</title>
+    </head>
+    <body>
+      <h2>Digital Studio AI Result</h2>
+      <pre id="content" style="white-space:pre-wrap;font:16px Arial;"></pre>
+    </body>
+    </html>
+  `);
 
-  w.document.title = "Digital Studio - AI Result";
-  w.document.body.appendChild(content);
   w.document.close();
+  w.document.getElementById("content").textContent =
+    result.textContent;
+
   w.focus();
   w.print();
 }
