@@ -2,7 +2,7 @@
 <html lang="hi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0755d9"><title>Digital Studio — App Preview</title>
+<meta name="theme-color" content="#0755d9"><title>Digital Studio — Customer App</title>
 <style>
 :root{--b:#0755d9;--b2:#087cf0;--ink:#14233d;--muted:#65748b;--bg:#f3f7ff;--line:#dce7fb;--white:#fff;--green:#13834a}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
@@ -47,20 +47,39 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
 <button class="tile" onclick="openService('PDF & Documents')"><span class="emoji">📑</span><b>PDF & Documents</b><small>PDF और फाइल सेवाएँ</small></button>
 </div><div id="serviceDetail" class="panel service-detail"><div class="row"><b id="serviceName">Service</b><span class="tag">Preview</span></div><p class="muted">यहाँ ग्राहक अपनी जरूरत बताएगा, जरूरी जानकारी/फोटो देगा और ऑर्डर की रिक्वेस्ट भेज सकेगा। असली ऑर्डर सबमिशन को backend से जोड़ना बाकी है।</p><input class="field" placeholder="अपना नाम / काम का शीर्षक"><textarea class="field" rows="3" placeholder="आपको कैसा डिजाइन या काम चाहिए?"></textarea><button class="action" onclick="alert('यह Demo है। असली Order सुविधा backend integration के बाद चालू होगी।')">ऑर्डर रिक्वेस्ट (Demo)</button></div>
 <div class="ai" onclick="openService('AI Studio')"><span class="emoji">✨</span><div><b>AI Studio</b><p>AI सहायता वाला अलग कार्यक्षेत्र</p></div></div></section>
-<div id="customerOrdersList" class="panel">
-  <p class="muted">अपने ऑर्डर देखने के लिए लॉगिन करें।</p>
-</div>
-
-<button class="action" onclick="loadCustomerOrders()">
-  Refresh Orders
-</button>
-<section id="payments" class="page"><div class="head"><h2>Payments</h2></div><div class="panel">
-  <b>Payment History</b>
-
-  <div id="customerPaymentsList">
-    <p class="muted">भुगतान की जानकारी लोड हो रही है...</p>
+<section id="orders" class="page">
+  <div class="head"><h2>My Orders</h2><button onclick="loadCustomerOrders()">Refresh</button></div>
+  <div id="customerOrdersList" class="panel"><p class="muted">अपने ऑर्डर देखने के लिए लॉगिन करें।</p></div>
+</section>
+<section id="payments" class="page">
+  <div class="head"><h2>Payments & Invoices</h2><button onclick="refreshCustomerBilling()">Refresh</button></div>
+  <div class="panel"><div class="row"><b>मेरे Invoices</b><span class="tag">Live</span></div>
+    <p class="muted">Invoice चुनें और पूरा, आधा या बाकी भुगतान करें।</p>
+    <div id="customerInvoicesList"><p class="muted">Invoices लोड हो रहे हैं...</p></div>
   </div>
-</div><div class="panel"><b>Invoices</b><p class="muted">आपके बिल और रसीदें।</p></div></section>
+  <div class="panel" id="customerPaymentPanel" style="display:none">
+    <div class="row"><b id="billInvoiceTitle">Invoice Payment</b><span class="tag" id="billInvoiceStatus">Unpaid</span></div>
+    <p class="muted" id="billInvoiceInfo"></p>
+    <div class="row"><span>Invoice Total</span><b id="billInvoiceTotal">₹0.00</b></div>
+    <div class="row"><span>Paid</span><b id="billPaidTotal">₹0.00</b></div>
+    <div class="row"><span>Remaining</span><b id="billRemaining">₹0.00</b></div>
+    <label class="muted" for="billPaymentType">भुगतान का प्रकार</label>
+    <select class="field" id="billPaymentType" onchange="setBillPaymentType()">
+      <option value="Full">पूरा भुगतान (Full)</option>
+      <option value="Advance">आधा भुगतान (50% Advance)</option>
+      <option value="Remaining">बाकी भुगतान (Remaining)</option>
+    </select>
+    <label class="muted" for="billPaymentAmount">भुगतान राशि (₹)</label>
+    <input class="field" id="billPaymentAmount" type="number" min="1" step="0.01">
+    <p class="muted" id="billPaymentHint"></p>
+    <button class="action" id="billPayButton" onclick="startInvoicePayment()">Razorpay / UPI से भुगतान करें</button>
+    <p class="muted" id="billPaymentMessage" aria-live="polite"></p>
+  </div>
+  <div class="panel"><div class="row"><b>Payment History</b><button onclick="loadCustomerPayments()">Refresh</button></div>
+    <div id="customerPaymentsList"><p class="muted">भुगतान की जानकारी लोड हो रही है...</p></div>
+  </div>
+  <div class="notice">भुगतान तभी Paid माना जाएगा जब Razorpay signature का सुरक्षित server-side verification सफल होगा।</div>
+</section>
 <section id="profile" class="page">
   <div class="head">
     <h2>My Profile</h2>
@@ -125,10 +144,11 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
 <button data-page="profile" onclick="go('profile')"><span>♙</span>Profile</button>
 </nav></div>
 <script>
-function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='orders'&&typeof loadCustomerOrders==='function')loadCustomerOrders();if(id==='payments'&&typeof refreshCustomerBilling==='function')refreshCustomerBilling();window.scrollTo({top:0,behavior:'smooth'});}
 function openService(name){go('services');document.getElementById('serviceName').textContent=name;document.getElementById('serviceDetail').classList.add('show');setTimeout(()=>document.getElementById('serviceDetail').scrollIntoView({behavior:'smooth',block:'center'}),80);}
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <script>
 const SUPABASE_URL = "https://xtioweddtgshsxbfkfae.supabase.co";
@@ -199,56 +219,161 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
   }
   async function loadCustomerPayments() {
   const list = document.getElementById("customerPaymentsList");
-
+  if (!list) return;
   list.textContent = "भुगतान लोड हो रहे हैं...";
-
-  const { data: { session }, error: sessionError } =
-    await supabaseClient.auth.getSession();
-
-  if (sessionError || !session) {
-    list.textContent = "पहले Customer Login करें।";
-    return;
-  }
-
-  const { data, error } = await supabaseClient
-    .from("payments")
-    .select("id, amount, payment_method, payment_status, payment_type, transaction_id, created_at")
-    .eq("user_id", session.user.id)
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    list.textContent = "Error: " + error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    list.textContent = "अभी कोई भुगतान रिकॉर्ड नहीं मिला।";
-    return;
-  }
-
+  const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+  if (sessionError || !session) { list.textContent = "Payment History देखने के लिए Customer Login करें।"; return; }
+  const { data, error } = await supabaseClient.from("payments")
+    .select("id,order_id,invoice_id,amount,payment_method,payment_status,transaction_id,payment_link,created_at,payment_type,invoice_total,payment_note")
+    .eq("user_id", session.user.id).order("created_at", { ascending: false });
+  if (error) { list.textContent = "Payment History Error: " + error.message; return; }
+  if (!data || !data.length) { list.textContent = "अभी कोई भुगतान रिकॉर्ड नहीं मिला।"; return; }
   list.replaceChildren();
-
   data.forEach(payment => {
-    const item = document.createElement("div");
-    item.style.padding = "12px";
-    item.style.borderBottom = "1px solid #ddd";
-
-    const amount = document.createElement("b");
-    amount.textContent = "राशि: ₹" + payment.amount;
-
-    const status = document.createElement("p");
-    status.textContent = "स्थिति: " + (payment.payment_status || "Pending");
-
-    const method = document.createElement("p");
-    method.textContent = "तरीका: " + (payment.payment_method || "—");
-
-    const type = document.createElement("p");
-    type.textContent = "भुगतान प्रकार: " + (payment.payment_type || "—");
-
-    item.append(amount, status, method, type);
-    list.appendChild(item);
+    const card = document.createElement("div");
+    card.style.cssText = "padding:13px 0;border-bottom:1px solid #e5ebf5";
+    const head = document.createElement("div"); head.className = "row";
+    const amount = document.createElement("b"); amount.textContent = "₹" + Number(payment.amount || 0).toFixed(2);
+    const status = document.createElement("span"); status.className = "tag"; status.textContent = payment.payment_status || "Pending";
+    head.append(amount, status);
+    const details = document.createElement("p"); details.className = "muted";
+    details.textContent = `${payment.payment_type || "Payment"} • ${payment.payment_method || "—"}`;
+    const txn = document.createElement("p"); txn.className = "muted";
+    txn.textContent = "Transaction ID: " + (payment.transaction_id || "अभी उपलब्ध नहीं");
+    const date = document.createElement("p"); date.className = "muted";
+    date.textContent = payment.created_at ? new Date(payment.created_at).toLocaleString("en-IN") : "";
+    card.append(head, details, txn, date);
+    if (["paid","success","successful","completed","succeeded"].includes(String(payment.payment_status || "").toLowerCase())) {
+      const receipt = document.createElement("button");
+      receipt.type = "button";
+      receipt.className = "action";
+      receipt.textContent = "Receipt / Print";
+      receipt.addEventListener("click", () => printCustomerReceipt(payment));
+      card.appendChild(receipt);
+    }
+    if (payment.payment_link) {
+      const link = document.createElement("a"); link.href = payment.payment_link; link.target = "_blank";
+      link.rel = "noopener noreferrer"; link.className = "action"; link.style.display = "inline-block";
+      link.textContent = "Payment Link खोलें"; card.appendChild(link);
+    }
+    list.appendChild(card);
   });
 }
+</script>
+  <script>
+let selectedBillingInvoice = null;
+let selectedInvoicePaid = 0;
+let invoicePaymentInProgress = false;
+const BILLING_SUCCESS_STATUSES = new Set(["paid","success","successful","completed","succeeded"]);
+function printCustomerReceipt(payment) {
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const w = window.open("", "_blank", "width=700,height=800");
+  if (!w) { alert("Receipt खोलने के लिए popup अनुमति दें।"); return; }
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Digital Studio Receipt</title><style>body{font:16px Arial,sans-serif;padding:32px;color:#14233d}.box{max-width:620px;margin:auto;border:1px solid #dce7fb;border-radius:14px;padding:24px}h1{color:#0755d9}p{padding:8px 0;border-bottom:1px solid #eee}.ok{color:#13834a;font-weight:bold}@media print{button{display:none}}</style></head><body><div class="box"><h1>Digital Studio</h1><h2>Payment Receipt</h2><p>Receipt / Payment ID: ${safe(payment.id)}</p><p>Amount: ₹${Number(payment.amount||0).toFixed(2)}</p><p>Payment Type: ${safe(payment.payment_type||"")}</p><p>Payment Method: ${safe(payment.payment_method||"")}</p><p>Transaction ID: ${safe(payment.transaction_id||"")}</p><p>Status: <span class="ok">${safe(payment.payment_status||"Paid")}</span></p><p>Date: ${safe(payment.created_at ? new Date(payment.created_at).toLocaleString("en-IN") : "")}</p><button onclick="window.print()">Print / Save as PDF</button></div></body></html>`);
+  w.document.close();
+}
+function moneyINR(v){return "₹"+Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function paymentIsSuccessful(s){return BILLING_SUCCESS_STATUSES.has(String(s||"").toLowerCase());}
+
+window.refreshCustomerBilling = async function(){await Promise.all([loadCustomerInvoices(),loadCustomerPayments()]);};
+window.loadCustomerInvoices = async function(){
+  const list=document.getElementById("customerInvoicesList"); if(!list)return;
+  list.textContent="Invoices लोड हो रहे हैं...";
+  const {data:{session},error:authErr}=await supabaseClient.auth.getSession();
+  if(authErr||!session){list.textContent="Invoices और Payment देखने के लिए पहले Customer Login करें।";return;}
+  const [ir,pr]=await Promise.all([
+    supabaseClient.from("invoices").select("id,user_id,invoice_number,business_name,customer_name,phone,service,amount,created_at").eq("user_id",session.user.id).order("created_at",{ascending:false}),
+    supabaseClient.from("payments").select("id,invoice_id,amount,payment_status").eq("user_id",session.user.id)
+  ]);
+  if(ir.error){list.textContent="Invoice Error: "+ir.error.message;return;}
+  if(pr.error){list.textContent="Payment summary Error: "+pr.error.message;return;}
+  const paidMap=new Map();
+  (pr.data||[]).forEach(p=>{if(p.invoice_id&&paymentIsSuccessful(p.payment_status))paidMap.set(p.invoice_id,(paidMap.get(p.invoice_id)||0)+Number(p.amount||0));});
+  const invoices=ir.data||[];
+  if(!invoices.length){list.textContent="अभी आपके खाते में कोई Invoice नहीं है।";return;}
+  list.replaceChildren();
+  invoices.forEach(inv=>{
+    const total=Number(inv.amount||0),paid=Math.min(total,paidMap.get(inv.id)||0),due=Math.max(0,total-paid);
+    const state=due<=0?"Fully Paid":paid>0?"Partially Paid":"Unpaid";
+    const card=document.createElement("div");card.style.cssText="padding:13px 0;border-bottom:1px solid #e5ebf5";
+    const row=document.createElement("div");row.className="row";
+    const title=document.createElement("b");title.textContent=inv.invoice_number||"Invoice";
+    const badge=document.createElement("span");badge.className="tag";badge.textContent=state;row.append(title,badge);
+    const service=document.createElement("p");service.className="muted";service.textContent=(inv.service||"Service")+" • "+(inv.business_name||"Digital Studio");
+    const amounts=document.createElement("p");amounts.className="muted";amounts.textContent=`Total ${moneyINR(total)} | Paid ${moneyINR(paid)} | Due ${moneyINR(due)}`;
+    const choose=document.createElement("button");choose.type="button";choose.className="action";choose.textContent=due>0?"Invoice खोलें / Pay Now":"Invoice Details";
+    choose.addEventListener("click",()=>openBillingInvoice(inv,paid));card.append(row,service,amounts,choose);list.appendChild(card);
+  });
+};
+function openBillingInvoice(inv,paid){
+  selectedBillingInvoice=inv;selectedInvoicePaid=Math.min(Number(inv.amount||0),Number(paid||0));
+  const total=Number(inv.amount||0),due=Math.max(0,total-selectedInvoicePaid);
+  document.getElementById("customerPaymentPanel").style.display="block";
+  document.getElementById("billInvoiceTitle").textContent=inv.invoice_number||"Invoice";
+  document.getElementById("billInvoiceInfo").textContent=(inv.customer_name||"")+" • "+(inv.service||"Service");
+  document.getElementById("billInvoiceTotal").textContent=moneyINR(total);
+  document.getElementById("billPaidTotal").textContent=moneyINR(selectedInvoicePaid);
+  document.getElementById("billRemaining").textContent=moneyINR(due);
+  document.getElementById("billInvoiceStatus").textContent=due<=0?"Fully Paid":selectedInvoicePaid>0?"Partially Paid":"Unpaid";
+  document.getElementById("billPaymentMessage").textContent="";
+  const type=document.getElementById("billPaymentType");type.value=selectedInvoicePaid>0?"Remaining":"Full";
+  type.querySelector('option[value="Remaining"]').disabled=due<=0;
+  document.getElementById("billPayButton").disabled=due<=0;
+  setBillPaymentType();document.getElementById("customerPaymentPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+window.setBillPaymentType=function(){
+  if(!selectedBillingInvoice)return;
+  const total=Number(selectedBillingInvoice.amount||0),due=Math.max(0,total-selectedInvoicePaid);
+  const type=document.getElementById("billPaymentType").value,input=document.getElementById("billPaymentAmount"),hint=document.getElementById("billPaymentHint");
+  if(type==="Full"){input.value=due.toFixed(2);input.readOnly=true;hint.textContent="Full: अभी की पूरी बकाया राशि।";}
+  else if(type==="Advance"){input.value=Math.min(due,Math.round(total*50)/100).toFixed(2);input.readOnly=false;hint.textContent="Half/Advance: Invoice Total का 50% या उससे कम।";}
+  else{input.value=due.toFixed(2);input.readOnly=true;hint.textContent="Remaining: सफल भुगतानों के बाद बची पूरी राशि।";}
+};
+window.startInvoicePayment=async function(){
+  const msg=document.getElementById("billPaymentMessage"),btn=document.getElementById("billPayButton");
+  if(invoicePaymentInProgress){msg.textContent="एक भुगतान प्रक्रिया पहले से चल रही है। कृपया प्रतीक्षा करें।";return;}
+  if(!selectedBillingInvoice){msg.textContent="पहले Invoice चुनें।";return;}
+  const {data:{session},error:authErr}=await supabaseClient.auth.getSession();
+  if(authErr||!session){msg.textContent="पहले Customer Login करें।";return;}
+  const type=document.getElementById("billPaymentType").value;
+  const amount=Math.round(Number(document.getElementById("billPaymentAmount").value)*100)/100;
+  const total=Number(selectedBillingInvoice.amount||0),due=Math.max(0,total-selectedInvoicePaid);
+  if(!Number.isFinite(amount)||amount<=0||amount>due){msg.textContent="राशि सही नहीं है; यह बकाया से अधिक नहीं हो सकती।";return;}
+  if((type==="Full"||type==="Remaining")&&amount!==due){msg.textContent="इस विकल्प में पूरी बकाया राशि जरूरी है।";return;}
+  if(type==="Advance"&&(amount<=0||amount>Math.min(due,total*0.5))){msg.textContent="Advance राशि शून्य से अधिक और Invoice Total के 50% से अधिक नहीं हो सकती।";return;}
+  invoicePaymentInProgress=true;btn.disabled=true;msg.textContent="Secure payment order बनाया जा रहा है...";
+  try{
+    const {data:row,error:insertErr}=await supabaseClient.from("payments").insert({
+      user_id:session.user.id,invoice_id:selectedBillingInvoice.id,amount,invoice_total:total,
+      payment_type:type,payment_method:"Razorpay",payment_status:"Pending",payment_note:"Customer initiated Razorpay checkout"
+    }).select("id").single();
+    if(insertErr)throw new Error("Payment record: "+insertErr.message);
+    const {data:order,error:orderErr}=await supabaseClient.functions.invoke("create-payment-order",{body:{payment_id:row.id}});
+    if(orderErr)throw new Error("Gateway function: "+orderErr.message);
+    if(!order?.order_id||!order?.key_id)throw new Error(order?.error||"Razorpay order response invalid");
+    if(!window.Razorpay)throw new Error("Razorpay Checkout script load नहीं हुआ।");
+    const checkout=new Razorpay({
+      key:order.key_id,amount:order.amount,currency:order.currency||"INR",name:"Digital Studio",
+      description:(selectedBillingInvoice.invoice_number||"Invoice")+" Payment",order_id:order.order_id,
+      prefill:{name:selectedBillingInvoice.customer_name||"",contact:selectedBillingInvoice.phone||"",email:session.user.email||""},
+      theme:{color:"#0755d9"},method:{upi:true,card:true,netbanking:true,wallet:true},
+      handler:async function(response){
+        msg.textContent="Payment verify हो रहा है...";
+        const {data:verified,error:verifyErr}=await supabaseClient.functions.invoke("verify-payment",{body:{
+          payment_id:row.id,razorpay_order_id:response.razorpay_order_id,
+          razorpay_payment_id:response.razorpay_payment_id,razorpay_signature:response.razorpay_signature
+        }});
+        if(verifyErr||!verified||verified.status!=="Paid"){
+          msg.textContent="Verification पूरी नहीं हुई। दोबारा भुगतान न करें; Payment History और Admin से status जाँचें।";
+        }else{msg.textContent="Payment सफल और verified। Transaction ID: "+response.razorpay_payment_id;await refreshCustomerBilling();}
+        invoicePaymentInProgress=false;btn.disabled=false;
+      },
+      modal:{ondismiss:async()=>{msg.textContent="Checkout बंद हुआ। Status Payment History में जाँचें।";invoicePaymentInProgress=false;btn.disabled=false;await refreshCustomerBilling();}}
+    });
+    checkout.on("payment.failed",r=>{msg.textContent="Payment Failed: "+(r.error?.description||"Gateway failure");invoicePaymentInProgress=false;btn.disabled=false;refreshCustomerBilling();});
+    checkout.open();msg.textContent="Razorpay Checkout खुल रहा है...";
+  }catch(e){msg.textContent=e.message||String(e);invoicePaymentInProgress=false;btn.disabled=false;}
+};
 </script>
   <script>
 window.customerLogin = async function() {
@@ -267,6 +392,7 @@ window.customerLogin = async function() {
   });
 
   msg.textContent = error ? error.message : "Login सफल हुआ!";
+  if (!error) { loadCustomerOrders(); refreshCustomerBilling(); }
 };
 
 window.customerSignup = async function() {
@@ -319,6 +445,11 @@ window.customerLogout = async function() {
 
   document.getElementById("customerAuthMessage").textContent =
     error ? error.message : "Logout सफल हुआ!";
+  if (!error) {
+    document.getElementById("customerInvoicesList").textContent = "Login करें।";
+    document.getElementById("customerPaymentsList").textContent = "Login करें।";
+    document.getElementById("customerPaymentPanel").style.display = "none";
+  }
 };
 </script>
 </body></html>
