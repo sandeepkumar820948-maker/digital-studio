@@ -214,7 +214,7 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
 
   const { data, error } = await supabaseClient
     .from("orders")
-    .select("id, service, details, status, created_at")
+    .select("id, service, details, status, created_at, file_path")
     .eq("user_id", session.user.id)
     .order("created_at", { ascending: false });
 
@@ -230,23 +230,42 @@ supabaseClient.auth.getSession().then(({ data, error }) => {
 
   list.replaceChildren();
 
-  data.forEach(order => {
-    const item = document.createElement("div");
-    item.style.padding = "12px";
-    item.style.borderBottom = "1px solid #ddd";
+  for (const order of data) {
+  const item = document.createElement("div");
+  item.style.padding = "12px";
+  item.style.borderBottom = "1px solid #ddd";
 
-    const title = document.createElement("b");
-    title.textContent = order.service || "Service";
+  const title = document.createElement("b");
+  title.textContent = order.service || "Service";
 
-    const details = document.createElement("p");
-    details.textContent = order.details || "";
+  const details = document.createElement("p");
+  details.textContent = order.details || "";
 
-    const status = document.createElement("p");
-    status.textContent = "Status: " + (order.status || "Pending");
+  const status = document.createElement("p");
+  status.textContent = "Status: " + (order.status || "Pending");
 
-    item.append(title, details, status);
-    list.appendChild(item);
-  });
+  item.append(title, details, status);
+
+  if (order.file_path) {
+    const { data: signedData, error: signedError } =
+      await supabaseClient.storage
+        .from("customer-uploads")
+        .createSignedUrl(order.file_path, 3600);
+
+    if (!signedError && signedData?.signedUrl) {
+      const fileLink = document.createElement("a");
+      fileLink.href = signedData.signedUrl;
+      fileLink.target = "_blank";
+      fileLink.rel = "noopener noreferrer";
+      fileLink.textContent = "📎 अपलोड की गई फाइल देखें";
+      fileLink.style.display = "inline-block";
+      fileLink.style.marginTop = "8px";
+      item.appendChild(fileLink);
+    }
+  }
+
+  list.appendChild(item);
+}
   }
  window.submitCustomerOrder = async function() {
   const msg = document.getElementById("orderSubmitMessage");
