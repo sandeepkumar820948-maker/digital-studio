@@ -612,4 +612,114 @@ window.customerLogout = async function() {
   }
 };
 </script>
+  <!-- DIGITAL STUDIO AI STUDIO -->
+<section id="aiStudioPanel" style="
+display:none;
+padding:16px;
+margin:12px;
+background:#fff;
+border-radius:14px;
+box-shadow:0 2px 12px #0002;
+">
+
+<h2 style="color:#0755d9;">✨ Digital Studio AI Assistant</h2>
+<p>अपने काम के लिए विकल्प चुनें और निर्देश लिखें।</p>
+
+<select id="aiTask" style="
+width:100%;padding:12px;margin:8px 0;
+border:1px solid #ccc;border-radius:8px;">
+<option value="general">सामान्य सवाल-जवाब</option>
+<option value="resume">Resume / CV बनाना</option>
+<option value="application">आवेदन-पत्र लिखना</option>
+<option value="poster">Poster और विज्ञापन का टेक्स्ट</option>
+<option value="business">Business Ideas</option>
+<option value="social">Social Media पोस्ट</option>
+<option value="translation">Hindi / English लेखन</option>
+</select>
+
+<textarea id="aiPrompt" placeholder="यहाँ अपनी जरूरत लिखें..."
+style="
+width:100%;min-height:110px;
+padding:12px;box-sizing:border-box;
+border:1px solid #ccc;border-radius:8px;
+"></textarea>
+
+<button onclick="generateFreeAI()" style="
+width:100%;padding:13px;margin-top:10px;
+background:#0755d9;color:white;
+border:0;border-radius:8px;font-weight:bold;">
+उत्तर तैयार करें
+</button>
+
+<div id="aiResult" style="
+display:none;margin-top:15px;padding:14px;
+background:#f1f5ff;border-radius:10px;
+white-space:pre-wrap;overflow-wrap:anywhere;">
+</div>
+
+<button onclick="copyFreeAI()" style="
+padding:10px;margin-top:10px;
+background:#15803d;color:white;
+border:0;border-radius:8px;">
+Copy करें
+</button>
+
+<button onclick="window.print()" style="
+padding:10px;margin-top:10px;
+background:#444;color:white;
+border:0;border-radius:8px;">
+Print करें
+</button>
+
+<p style="font-size:12px;color:#777;">
+Free Demo Mode — असली AI सेवा अभी कनेक्ट नहीं है।
+</p>
+</section>
+
+<script>
+function generateFreeAI() {
+  const task = document.getElementById("aiTask").value;
+  const prompt = document.getElementById("aiPrompt").value.trim();
+  const result = document.getElementById("aiResult");
+
+  if (!prompt) {
+    alert("पहले अपनी जरूरत लिखें।");
+    return;
+  }
+
+  const headings = {
+    general: "आपके सवाल का ड्राफ्ट",
+    resume: "Resume / CV ड्राफ्ट",
+    application: "आवेदन-पत्र ड्राफ्ट",
+    poster: "Poster / Advertisement ड्राफ्ट",
+    business: "Business Idea ड्राफ्ट",
+    social: "Social Media पोस्ट ड्राफ्ट",
+    translation: "लेखन ड्राफ्ट"
+  };
+
+  result.textContent =
+    headings[task] +
+    "\n\nआपका निर्देश:\n" + prompt +
+    "\n\nआगे तैयार करने के लिए आवश्यक जानकारी:\n" +
+    "1. नाम या विषय\n" +
+    "2. जरूरी विवरण\n" +
+    "3. भाषा और पसंदीदा शैली\n\n" +
+    "यह Free Demo है। वास्तविक AI से उत्तर पाने के लिए सुरक्षित AI कनेक्शन जोड़ना होगा।";
+
+  result.style.display = "block";
+}
+
+function copyFreeAI() {
+  const result = document.getElementById("aiResult");
+
+  if (!result.textContent.trim()) {
+    alert("पहले उत्तर तैयार करें।");
+    return;
+  }
+
+  navigator.clipboard.writeText(result.textContent)
+    .then(() => alert("कॉपी हो गया।"))
+    .catch(() => alert("कॉपी नहीं हुआ।"));
+}
+</script>
 </body></html>
