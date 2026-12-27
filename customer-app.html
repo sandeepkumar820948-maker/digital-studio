@@ -685,7 +685,7 @@ border:0;border-radius:8px;">
 Copy करें
 </button>
 
-<button onclick="window.print()" style="
+<button onclick="printAIResult()" style="
 padding:10px;margin-top:10px;
 background:#444;color:white;
 border:0;border-radius:8px;">
@@ -825,4 +825,52 @@ function copyFreeAI() {
     .catch(() => alert("कॉपी नहीं हुआ।"));
 }
 </script>
+  function printAIResult() {
+  const result = document.getElementById("aiResult");
+
+  if (!result.textContent.trim()) {
+    alert("पहले उत्तर तैयार करें।");
+    return;
+  }
+
+  const w = window.open("", "_blank");
+
+  if (!w) {
+    alert("Print के लिए नया पेज खोलने की अनुमति दें।");
+    return;
+  }
+
+  w.document.write(`
+    <!DOCTYPE html>
+    <html lang="hi">
+    <head>
+      <meta charset="UTF-8">
+      <title>Digital Studio - AI Result</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          padding: 25px;
+        }
+        pre {
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          font-size: 16px;
+          line-height: 1.7;
+        }
+      </style>
+    </head>
+    <body>
+      <h2>Digital Studio - AI Result</h2>
+      <pre id="printContent"></pre>
+    </body>
+    </html>
+  `);
+
+  w.document.close();
+  w.document.getElementById("printContent").textContent =
+    result.textContent;
+
+  w.focus();
+  w.print();
+}
 </body></html>
