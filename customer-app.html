@@ -54,7 +54,13 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
 <button class="action" onclick="loadCustomerOrders()">
   Refresh Orders
 </button>
-<section id="payments" class="page"><div class="head"><h2>Payments</h2></div><div class="panel"><b>Payment History</b><p class="muted">भुगतान की स्थिति, रसीद और इनवॉइस यहाँ दिखाई देंगे। वास्तविक भुगतान मौजूदा payment setup से जुड़ेगा।</p></div><div class="panel"><b>Invoices</b><p class="muted">आपके बिल और रसीदें।</p></div></section>
+<section id="payments" class="page"><div class="head"><h2>Payments</h2></div><div class="panel">
+  <b>Payment History</b>
+
+  <div id="customerPaymentsList">
+    <p class="muted">भुगतान की जानकारी लोड हो रही है...</p>
+  </div>
+</div><div class="panel"><b>Invoices</b><p class="muted">आपके बिल और रसीदें।</p></div></section>
 <section id="profile" class="page">
   <div class="head">
     <h2>My Profile</h2>
