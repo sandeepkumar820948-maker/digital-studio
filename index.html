@@ -576,7 +576,7 @@ const [customersResult, ordersResult, supportResult] =
  supabaseClient.from("customers")
   .select("id,name,email,phone"),
     supabaseClient.from("orders")
-  .select("id,user_id,customer_name,phone,service,details,status,created_at")
+  .select("id,user_id,customer_name,phone,service,details,status,created_at,file_path")
   .order("created_at", { ascending: false }),
     supabaseClient.from("support_requests")
       .select("id,user_id,details,status")
@@ -853,12 +853,13 @@ billButton.onclick = function() {
   document.getElementById("dsInvoice").scrollIntoView({
     behavior: "smooth"
   });
-};
 item.appendChild(billButton);
     
       item.append(info, status);
       const detailsBtn = document.createElement("button");
 detailsBtn.textContent = "पूरी जानकारी देखें";
+detailsBtn.style.cssText =
+  "padding:8px;margin:5px;background:#063b83;color:white;border:0;border-radius:5px;";
 
 detailsBtn.onclick = function() {
   alert(
@@ -872,8 +873,32 @@ detailsBtn.onclick = function() {
 };
 
 item.appendChild(detailsBtn);
-      orderList.appendChild(item);
-    });
+
+if (order.file_path) {
+  const fileBtn = document.createElement("button");
+  fileBtn.textContent = "📎 PDF / फोटो देखें";
+  fileBtn.style.cssText =
+    "padding:8px;margin:5px;background:#15803d;color:white;border:0;border-radius:5px;";
+
+  fileBtn.onclick = async function() {
+    const { data, error } = await supabaseClient
+      .storage
+      .from("customer-uploads")
+      .createSignedUrl(order.file_path, 3600);
+
+    if (error || !data?.signedUrl) {
+      alert("फाइल नहीं खुली: " + (error?.message || "त्रुटि"));
+      return;
+    }
+
+    window.open(data.signedUrl, "_blank");
+  };
+
+  item.appendChild(fileBtn);
+}
+
+orderList.appendChild(item);
+});
     const orderSearch = document.createElement("input");
 orderSearch.type = "text";
 orderSearch.placeholder = "नाम, मोबाइल या सेवा से ऑर्डर खोजें";
