@@ -1,4 +1,4 @@
-const CACHE_NAME = "digital-studio-v5";
+const CACHE_NAME = "digital-studio-v6";
 
 const FILES_TO_CACHE = [
   "./",
@@ -66,31 +66,35 @@ self.addEventListener("fetch", event => {
     }
   }
 
-  if (!cacheFile) {
-    if (request.mode !== "navigate") return;
-  }
+  if (!cacheFile && request.mode !== "navigate") return;
 
-  event.respondWith(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
 
+    // Online होने पर हमेशा नया पेज लाने की कोशिश
+    try {
+      const response = await fetch(
+        new Request(request, { cache: "no-store" })
+      );
+
+      if (response.ok && cacheFile) {
+        await cache.put(cacheFile, response.clone());
+      }
+
+      return response;
+    } catch (error) {
+      // Internet न होने पर पुराना सेव किया हुआ पेज
       if (cacheFile) {
         const cached = await cache.match(cacheFile);
-
         if (cached) return cached;
       }
 
-      try {
-        return await fetch(request);
-      } catch (error) {
-        if (request.mode === "navigate") {
-          const offlinePage = await cache.match("./offline-test.html");
-
-          if (offlinePage) return offlinePage;
-        }
-
-        throw error;
+      if (request.mode === "navigate") {
+        const offlinePage = await cache.match("./offline-test.html");
+        if (offlinePage) return offlinePage;
       }
-    })()
-  );
+
+      throw error;
+    }
+  })());
 });
