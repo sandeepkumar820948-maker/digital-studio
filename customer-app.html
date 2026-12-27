@@ -704,29 +704,111 @@ function generateFreeAI() {
   const result = document.getElementById("aiResult");
 
   if (!prompt) {
-    alert("पहले अपनी जरूरत लिखें।");
+    alert("कृपया अपनी जरूरत लिखें।");
     return;
   }
 
-  const headings = {
-    general: "आपके सवाल का ड्राफ्ट",
-    resume: "Resume / CV ड्राफ्ट",
-    application: "आवेदन-पत्र ड्राफ्ट",
-    poster: "Poster / Advertisement ड्राफ्ट",
-    business: "Business Idea ड्राफ्ट",
-    social: "Social Media पोस्ट ड्राफ्ट",
-    translation: "लेखन ड्राफ्ट"
-  };
+  let output = "";
 
-  result.textContent =
-    headings[task] +
-    "\n\nआपका निर्देश:\n" + prompt +
-    "\n\nआगे तैयार करने के लिए आवश्यक जानकारी:\n" +
-    "1. नाम या विषय\n" +
-    "2. जरूरी विवरण\n" +
-    "3. भाषा और पसंदीदा शैली\n\n" +
-    "यह Free Demo है। वास्तविक AI से उत्तर पाने के लिए सुरक्षित AI कनेक्शन जोड़ना होगा।";
+  switch(task) {
+    case "resume":
+      output = `RESUME / CV
 
+नाम: [अपना नाम]
+मोबाइल: [मोबाइल नंबर]
+ईमेल: [ईमेल]
+
+Career Objective:
+${prompt}
+
+Education:
+[अपनी शैक्षणिक योग्यता]
+
+Skills:
+[अपनी Skills]
+
+Experience:
+[यदि हो तो लिखें]
+
+Declaration:
+मैं घोषणा करता/करती हूँ कि दी गई जानकारी सही है।`;
+      break;
+
+    case "application":
+      output = `सेवा में,
+श्रीमान/श्रीमती महोदय,
+
+विषय: ${prompt}
+
+महोदय/महोदया,
+
+सविनय निवेदन है कि ${prompt}।
+
+अतः आपसे अनुरोध है कि कृपया मेरी प्रार्थना स्वीकार करें।
+
+धन्यवाद।
+
+भवदीय,
+[अपना नाम]
+[दिनांक]`;
+      break;
+
+    case "poster":
+      output = `POSTER / ADVERTISEMENT
+
+✨ ${prompt.toUpperCase()} ✨
+
+आपके लिए शानदार अवसर!
+
+अधिक जानकारी के लिए संपर्क करें।
+मोबाइल: [अपना नंबर]
+
+Digital Studio`;
+      break;
+
+    case "social":
+      output = `SOCIAL MEDIA POST
+
+✨ ${prompt}
+
+आपके लिए खास जानकारी और शानदार सेवाएँ!
+
+अधिक जानकारी के लिए संपर्क करें।
+
+#DigitalStudio #CreativeDesign #Business`;
+      break;
+
+    case "business":
+      output = `BUSINESS IDEA
+
+विषय: ${prompt}
+
+1. व्यवसाय का उद्देश्य
+2. संभावित ग्राहक
+3. आवश्यक सेवाएँ
+4. प्रचार की योजना
+5. कमाई के संभावित तरीके
+
+नोट: शुरू करने से पहले लागत और बाजार की जाँच करें।`;
+      break;
+
+    case "translation":
+      output = `लेखन / अनुवाद अनुरोध
+
+आपका टेक्स्ट:
+${prompt}
+
+इसे अपनी जरूरत के अनुसार हिंदी या अंग्रेज़ी में तैयार करें।`;
+      break;
+
+    default:
+      output = `आपका सवाल:
+${prompt}
+
+इसे बेहतर तरीके से समझने और उत्तर तैयार करने के लिए आवश्यक विवरण जोड़ें।`;
+  }
+
+  result.textContent = output;
   result.style.display = "block";
 }
 
