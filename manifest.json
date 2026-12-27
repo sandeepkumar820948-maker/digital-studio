@@ -2,7 +2,7 @@
   "name": "Digital Studio",
   "short_name": "Digital Studio",
   "description": "सभी डिजिटल सेवाओं का एक मंच",
-  "start_url": "./",
+  "start_url": "./customer-app.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
