@@ -183,7 +183,22 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
 </nav></div>
 <script>
 function go(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='orders'&&typeof loadCustomerOrders==='function')loadCustomerOrders();if(id==='payments'&&typeof refreshCustomerBilling==='function')refreshCustomerBilling();window.scrollTo({top:0,behavior:'smooth'});}
-function openService(name){go('services');document.getElementById('serviceName').textContent=name;document.getElementById('serviceDetail').classList.add('show');setTimeout(()=>document.getElementById('serviceDetail').scrollIntoView({behavior:'smooth',block:'center'}),80);}
+function openService(name)
+  function openAIStudio() {
+  // बाकी ऐप के मौजूदा navigation का उपयोग
+  go('services');
+
+  const panel = document.getElementById('aiStudioPanel');
+
+  if (panel) {
+    panel.style.display = 'block';
+    panel.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
+}
+{go('services');document.getElementById('serviceName').textContent=name;document.getElementById('serviceDetail').classList.add('show');setTimeout(()=>document.getElementById('serviceDetail').scrollIntoView({behavior:'smooth',block:'center'}),80);}
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
