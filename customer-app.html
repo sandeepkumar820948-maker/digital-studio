@@ -36,7 +36,6 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
 <button class="tile" onclick="openService('PDF & Documents')"><span class="emoji">📑</span><b>PDF & Documents</b><small>डॉक्यूमेंट सेवाएँ</small></button>
 </div>
 <div class="ai" onclick="openAIStudio()">AI Studio')"><span class="emoji">✨</span><div><b>AI Studio</b><p>AI की मदद से अपने काम के आइडिया और ड्राफ्ट तैयार करें।</p></div><span>›</span></div>
-<div class="notice">यह शुरुआती ऐप इंटरफेस का Preview है। वास्तविक AI generation, login, payment processing और file delivery को मौजूदा Digital Studio backend से जोड़ना बाकी है।</div>
 </section>
 <section id="services" class="page"><div class="head"><h2>सभी सेवाएँ</h2><span class="tag">6 Categories</span></div><div class="grid">
 <button class="tile" onclick="openService('Poster & Banner')"><span class="emoji">🖼️</span><b>Poster & Banner</b><small>प्रचार, ऑफर और इवेंट</small></button>
@@ -84,7 +83,14 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
   <p id="orderSubmitMessage" class="muted"
     aria-live="polite"></p>
 </div>
-<div class="ai" onclick="openService('AI Studio')"><span class="emoji">✨</span><div><b>AI Studio</b><p>AI सहायता वाला अलग कार्यक्षेत्र</p></div></div></section>
+<div class="ai" onclick="openAIStudio()">
+  <span class="emoji">✨</span>
+  <div>
+    <b>AI Studio</b>
+    <p>AI की मदद से अपने काम के आइडिया और ड्राफ्ट तैयार करें।</p>
+  </div>
+  <span>›</span>
+</div>
 <section id="orders" class="page">
   <div class="head"><h2>My Orders</h2><button onclick="loadCustomerOrders()">Refresh</button></div>
   <div id="customerOrdersList" class="panel"><p class="muted">अपने ऑर्डर देखने के लिए लॉगिन करें।</p></div>
