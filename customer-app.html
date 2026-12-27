@@ -57,9 +57,18 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
   <input class="field" id="orderCustomerPhone"
     type="tel" placeholder="मोबाइल नंबर">
 
-  <textarea class="field" id="orderCustomerDetails"
-    rows="4" placeholder="आपको कैसा डिजाइन या काम चाहिए?"></textarea>
+ <label class="muted" for="orderAttachment">
+  📎 फोटो या PDF अपलोड करें (वैकल्पिक)
+</label>
 
+<input
+  class="field"
+  id="orderAttachment"
+  type="file"
+  accept="image/jpeg,image/png,image/webp,application/pdf"
+>
+
+<p class="muted">अधिकतम फाइल साइज: 10 MB</p>
   <button class="action" type="button"
     onclick="submitCustomerOrder()">
     ऑर्डर सबमिट करें
