@@ -224,7 +224,7 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
 <button data-page="profile" onclick="go('profile')"><span>♙</span>Profile</button>
 </nav></div>
 <script>
-function go(id) {
+window.go = function(id) {
   document.querySelectorAll(".page").forEach(page => {
     page.classList.toggle("active", page.id === id);
   });
@@ -233,19 +233,19 @@ function go(id) {
     button.classList.toggle("active", button.dataset.page === id);
   });
 
-  if (id === "orders") loadCustomerOrders();
-  if (id === "payments") refreshCustomerBilling();
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
-function openService(name) {
-  if (name === "AI Studio") {
-    openAIStudio();
-    return;
+  if (id === "orders") {
+    if (typeof loadCustomerOrders === "function") loadCustomerOrders();
   }
 
-  go("services");
+  if (id === "payments") {
+    if (typeof refreshCustomerBilling === "function") refreshCustomerBilling();
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+window.openService = function(name) {
+  window.go("services");
 
   const nameElement = document.getElementById("serviceName");
   const detail = document.getElementById("serviceDetail");
@@ -255,30 +255,12 @@ function openService(name) {
   nameElement.textContent = name;
   detail.classList.add("show");
 
-  setTimeout(() => {
-    detail.scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
-  }, 80);
-}
+  detail.scrollIntoView({ behavior: "smooth", block: "center" });
+};
 
-function openAIStudio() {
-  go("aiStudioPanel");
-}
-  const panel = document.getElementById("aiStudioPanel");
-
-  if (!panel) {
-    alert("AI Studio Panel नहीं मिला।");
-    return;
-  }
-
-  panel.style.display = "block";
-  panel.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-}
+window.openAIStudio = function() {
+  window.go("aiStudioPanel");
+};
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
