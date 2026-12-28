@@ -43,8 +43,35 @@ nav button{flex:1;border:0;background:none;color:#71819b;font-size:10px;padding:
   </div>
   <span>›</span>
 </div>
+
+<!-- SERVICES PAGE यहीं समाप्त -->
 </section>
-<section id="services" class="page"><div class="head"><h2>सभी सेवाएँ</h2><span class="tag">6 Categories</span></div><div class="grid">
+
+<!-- AI STUDIO अब SERVICES के अंदर रहेगा -->
+<section id="aiStudioPanel" class="page">
+  <div class="panel">
+    <h2>✨ Digital Studio AI Assistant</h2>
+    <p>अपने काम के लिए विकल्प चुनें और निर्देश लिखें।</p>
+    <select id="aiTask" class="field">
+      <option value="general">सामान्य सवाल-जवाब</option>
+      <option value="resume">Resume / CV बनाना</option>
+      <option value="application">आवेदन-पत्र लिखना</option>
+      <option value="poster">Poster और विज्ञापन का टेक्स्ट</option>
+      <option value="business">Business Ideas</option>
+      <option value="social">Social Media पोस्ट</option>
+      <option value="translation">Hindi / English लेखन</option>
+    </select>
+    <textarea id="aiPrompt" class="field" rows="4"
+      placeholder="यहाँ अपनी जरूरत लिखें..."></textarea>
+    <button class="action" onclick="generateFreeAI()">उत्तर तैयार करें</button>
+    <div id="aiResult" class="panel" style="display:none;white-space:pre-wrap;overflow-wrap:anywhere"></div>
+    <button class="action" onclick="copyFreeAI()">Copy करें</button>
+    <button class="action" onclick="printAIResult()">Print करें</button>
+    <p class="muted">Free Demo Mode — असली AI सेवा अभी कनेक्ट नहीं है।</p>
+  </div>
+</section>
+
+<section id="orders" class="page"><div class="head"><h2>सभी सेवाएँ</h2><span class="tag">6 Categories</span></div><div class="grid">
 <button class="tile" onclick="openService('Poster & Banner')"><span class="emoji">🖼️</span><b>Poster & Banner</b><small>प्रचार, ऑफर और इवेंट</small></button>
 <button class="tile" onclick="openService('Resume & CV')"><span class="emoji">📄</span><b>Resume & CV</b><small>बायोडाटा और प्रोफाइल</small></button>
 <button class="tile" onclick="openService('Logo Design')"><span class="emoji">✒️</span><b>Logo Design</b><small>लोगो और ब्रांड पहचान</small></button>
@@ -237,8 +264,8 @@ function openService(name) {
 }
 
 function openAIStudio() {
-  go("services");
-
+  go("aiStudioPanel");
+}
   const panel = document.getElementById("aiStudioPanel");
 
   if (!panel) {
